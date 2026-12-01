@@ -54,7 +54,7 @@ function App() {
         <Route path="/implementation" element={<Layout><Implementation /></Layout>} />
         <Route path="/api" element={<Layout><APIReference /></Layout>} />
         <Route path="/sql-reference" element={<Layout><SQLDocPage slug="overview" /></Layout>} />
-        <Route path="/sql-reference/:section" element={<Layout><SQLDocPage /></Layout>} />
+        <Route path="/sql-reference/*" element={<Layout><SQLDocPage /></Layout>} />
       </Routes>
     </Router>
   );

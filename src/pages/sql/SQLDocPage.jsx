@@ -1,4 +1,4 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, useLocation } from 'react-router-dom';
 import SQLDocLayout from '../../components/docs/SQLDocLayout';
 import CodeBlock from '../../components/docs/CodeBlock';
 import Callout from '../../components/docs/Callout';
@@ -71,8 +71,13 @@ function renderBlock(block, index) {
 }
 
 export default function SQLDocPage({ slug: slugProp }) {
-  const { section } = useParams();
-  const slug = slugProp || section || 'overview';
+  const { '*': sectionPath } = useParams();
+  const location = useLocation();
+  const slug =
+    slugProp ||
+    (sectionPath && sectionPath.length > 0 ? sectionPath : null) ||
+    (location.pathname === '/sql-reference' ? 'overview' : location.pathname.replace(/^\/sql-reference\/?/, '')) ||
+    'overview';
   const page = sqlPages[slug];
 
   if (!page) {

@@ -10,14 +10,16 @@ import {
   dmlInsertPipeline,
   queryDagExecution,
 } from '../../assets/blueprint-illustrations';
+import { entityPages } from './entityPages';
+import { workflowPages } from './workflowPages';
 
-export const sqlPages = {
+export const coreSqlPages = {
   overview: {
     slug: 'overview',
     badge: 'MNEMO SQL',
     title: 'Mnemo SQL Documentation',
     description:
-      'Mnemo SQL is the query and control language for Mnemosyne (Mnemo): a column-oriented analytical database with extensions for storage, distributed execution, connectors, pipelines, streaming, and machine learning.',
+      'Mnemo SQL is the query and control language for Mnemo (Mnemosyne) — a Decision Support System by Core&Outline. This reference describes SQL syntax for analytics, catalog DDL, first-class entities, pipelines, streaming, and machine learning.',
     heroImage: sqlOverviewBlueprint,
     heroImageAlt: 'Axonometric blueprint map of Mnemo SQL statement categories',
     heroImageCaption: 'AXONOMETRIC BLUEPRINT · STATEMENT TAXONOMY',
@@ -28,6 +30,10 @@ export const sqlPages = {
       {
         title: 'What Mnemo SQL covers',
         content: [
+          {
+            type: 'paragraph',
+            text: 'Mnemo is a Decision Support System by Core&Outline. Mnemo SQL is its primary interface — one language for analytical queries, infrastructure catalog objects, and ML lifecycles.',
+          },
           {
             type: 'list',
             items: [
@@ -116,7 +122,7 @@ LIMIT 10;`,
     badge: 'GETTING STARTED',
     title: 'Getting Started with Mnemo SQL',
     description:
-      'Run your first queries against a Mnemosyne server, understand session context, and follow a typical analytical workflow.',
+      'Start a Mnemosyne server with Docker Compose, verify health on port 1143, and run your first Mnemo SQL queries over HTTP.',
     heroImage: queryIngestionBlueprint,
     heroImageAlt: 'HTTP query ingestion through lexer, parser, analyzer, and executor',
     heroImageCaption: 'AXONOMETRIC BLUEPRINT · QUERY INGESTION PIPELINE',
@@ -130,9 +136,58 @@ LIMIT 10;`,
           {
             type: 'list',
             items: [
-              'A running Mnemosyne server (mnemosyne_server)',
-              'Default HTTP query endpoint: http://127.0.0.1:1143/',
+              'Docker Engine 24+ and Docker Compose v2',
+              'Mnemo project root (for build: .) or image ttsuma/mnemo:latest',
+              'HTTP query endpoint after startup: http://127.0.0.1:1143/',
             ],
+          },
+        ],
+      },
+      {
+        title: 'Setup with Docker Compose',
+        content: [
+          {
+            type: 'paragraph',
+            text: 'Create docker-compose.yml in the Mnemo project root, then start the stack. Persistent volumes store catalog data (/tmp/mnemosyne) and trained model artifacts (/app/mnemo_models).',
+          },
+          {
+            type: 'code',
+            language: 'YAML',
+            title: 'docker-compose.yml',
+            code: `services:
+  mnemo:
+    build: .
+    image: ttsuma/mnemo:latest
+    ports:
+      - "1143:1143"
+      - "4311:4311"
+    environment:
+      MNEMO_PYTHON: /opt/venv/bin/python
+      MNEMO_ML_RUNTIME: /app/ml_runtime/run.py
+      MNEMO_MODELS_DIR: /app/mnemo_models
+    volumes:
+      - mnemo_data:/tmp/mnemosyne
+      - mnemo_models:/app/mnemo_models
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:1143/ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mnemo_data:
+  mnemo_models:`,
+          },
+          {
+            type: 'code',
+            language: 'BASH',
+            title: 'START · VERIFY',
+            code: `docker compose up -d
+docker compose ps
+
+curl -s http://127.0.0.1:1143/ping`,
           },
         ],
       },
@@ -623,7 +678,7 @@ SELECT (a + b) / 2 AS mid FROM t;`,
     badge: 'ENTITIES',
     title: 'First-Class Entities',
     description:
-      'Mnemo extends SQL with catalog objects for storage, cluster topology, data integration, orchestration, and streaming — managed with SQL DDL and control verbs.',
+      'Mnemo extends SQL with catalog objects for storage, cluster topology, data integration, orchestration, and streaming — each with CREATE, SHOW, DESCRIBE, and control verbs. See individual entity pages for properties and worked SQL examples.',
     heroImage: entitiesTopologyBlueprint,
     heroImageAlt: 'First-class entity topology connecting connectors, pipelines, streams, and tables',
     heroImageCaption: 'AXONOMETRIC BLUEPRINT · ENTITY TOPOLOGY',
@@ -682,6 +737,25 @@ REPLICA_GROUP ha_three;`,
           },
         ],
       },
+      {
+        title: 'Entity documentation',
+        content: [
+          {
+            type: 'table',
+            headers: ['Guide', 'Entities'],
+            rows: [
+              ['Data Layer', 'DATABASE, TABLE, VIEW, MATERIALIZED_VIEW → /sql-reference/entities/data-layer'],
+              ['Storage Units', 'STORAGE_UNIT → /sql-reference/entities/storage-units'],
+              ['Nodes & Clusters', 'NODE, CLUSTER → /sql-reference/entities/nodes-and-clusters'],
+              ['Replication', 'REPLICA_GROUP → /sql-reference/entities/replication'],
+              ['Sharding', 'SHARD_GROUP → /sql-reference/entities/sharding'],
+              ['Connectors', 'CONNECTOR → /sql-reference/entities/connectors'],
+              ['Pipelines', 'PIPELINE, STAGE, TASK, TRIGGER → /sql-reference/entities/pipelines'],
+              ['Streams', 'TOPIC, STREAM, CONSUMER_GROUP → /sql-reference/entities/streams'],
+            ],
+          },
+        ],
+      },
     ],
   },
 
@@ -690,7 +764,7 @@ REPLICA_GROUP ha_three;`,
     badge: 'MODEL LAYER',
     title: 'Model Layer SQL',
     description:
-      'Mnemo SQL includes verbs and catalog objects for machine learning: feature sets, models, training jobs, deployment, and inference.',
+      'Mnemo SQL includes verbs and catalog objects for machine learning: feature sets, models, training jobs, tuning, deployment, and inference. See workflow pages for complete end-to-end examples.',
     heroImage: mlLifecycleBlueprint,
     heroImageAlt: 'ML lifecycle from feature set through training, deploy, and predict',
     heroImageCaption: 'AXONOMETRIC BLUEPRINT · MODEL LAYER LIFECYCLE',
@@ -739,16 +813,22 @@ PREDICT MODEL churn_model:1 WITH (tenure=2, monthly_charges=95.0, support_calls=
         ],
       },
       {
-        title: 'Version syntax',
+        title: 'Workflow guides',
         content: [
           {
-            type: 'code',
-            code: `EVALUATE MODEL churn_model:1;
-DEPLOY MODEL churn_model:1 AS endpoint_a;`,
+            type: 'table',
+            headers: ['Workflow', 'Description'],
+            rows: [
+              ['Churn classification', 'Full ML lifecycle: FEATURE_SET → TRAIN → DEPLOY → PREDICT'],
+              ['ETL pipeline', 'CONNECTOR discovery → PIPELINE stages → analytical tables'],
+              ['Stream ingestion', 'TOPIC → PUBLISH → SUBSCRIBE → analytics'],
+            ],
           },
           {
-            type: 'paragraph',
-            text: 'Model versions use model_name:vN or model_name:N after colon. Omitting version selects latest where supported.',
+            type: 'callout',
+            calloutType: 'note',
+            title: 'Detailed walkthroughs',
+            text: 'Open Workflow: ML Churn, Workflow: ETL, or Workflow: Streams in the sidebar for step-by-step SQL with prerequisites and integration test references.',
           },
         ],
       },
@@ -826,3 +906,17 @@ DEPLOY MODEL churn_model:1 AS endpoint_a;`,
     ],
   },
 };
+
+export const sqlPages = {
+  ...coreSqlPages,
+  ...entityPages,
+  ...workflowPages,
+};
+
+export const allSqlPages = Object.values(sqlPages).map((page) => ({
+  slug: page.slug,
+  path: page.path || `/sql-reference/${page.slug}`,
+  title: page.title,
+  description: page.description,
+  badge: page.badge,
+}));

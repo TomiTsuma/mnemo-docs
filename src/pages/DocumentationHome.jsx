@@ -1,91 +1,94 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import ArchitectureDiagram from '../components/illustrations/ArchitectureDiagram';
 import FeatureCard from '../components/illustrations/FeatureCard';
+import CodeBlock from '../components/docs/CodeBlock';
+
+const quickStartCode = `$ curl -G "http://127.0.0.1:1143/" \\
+  --data-urlencode "query=SHOW DATABASES"
+
+$ curl -G "http://127.0.0.1:1143/" \\
+  --data-urlencode "query=SELECT 1"`;
 
 export default function DocumentationHome() {
   return (
     <div className="max-w-[900px] mx-auto w-full px-margin-desktop py-16">
-      {/* Hero Section */}
       <section className="mb-16">
-        <h1 className="font-display-lg text-display-lg text-primary mb-6">Finding Mnemo: Analytical Database Documentation</h1>
+        <p className="font-label-caps text-label-caps text-secondary mb-4">CORE&OUTLINE · DECISION SUPPORT SYSTEM</p>
+        <h1 className="font-display-lg text-display-lg text-primary mb-6">Mnemo SQL Documentation</h1>
         <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-          A high-performance, distributed decision support system engineered from the first line of code for massive analytical workloads. Mnemo provides technical precision and structural integrity for the modern data stack.
+          <strong className="text-on-surface">Mnemo</strong> is a Decision Support System by{' '}
+          <strong className="text-on-surface">Core&Outline</strong>. This site documents{' '}
+          <strong className="text-on-surface">Mnemo SQL</strong> — the unified query and control language for
+          analytical SELECT statements, catalog DDL, first-class entities, pipelines, streaming, and machine learning.
         </p>
       </section>
 
-      {/* Introductory Section */}
       <section className="mb-20">
         <div className="border-l-4 border-primary bg-surface-container-low p-8 mb-10">
-          <h2 className="font-headline-sm text-headline-sm mb-4">The "Scratch-Built" Philosophy</h2>
+          <h2 className="font-headline-sm text-headline-sm mb-4">SQL-first decision workflows</h2>
           <p className="text-on-surface-variant mb-4">
-            Unlike traditional databases that iterate on legacy storage engines, Mnemo is built from the ground up using a proprietary **Axon Storage Layer**. Every component—from the query optimizer to the distributed consensus protocol—is optimized for high-concurrency analytical queries.
+            Every catalog object — tables, storage units, connectors, pipelines, feature sets, and models — is created,
+            inspected, and operated through Mnemo SQL statements sent to the Mnemosyne server.
           </p>
           <p className="text-on-surface-variant">
-            Our Decision Support System (DSS) architecture eliminates the overhead of general-purpose RDBMS, delivering raw performance where it matters most: deep analysis.
+            Start with the{' '}
+            <Link to="/sql-reference" className="text-primary hover:underline">
+              SQL reference overview
+            </Link>{' '}
+            or jump directly to{' '}
+            <Link to="/sql-reference/workflows/churn-classification" className="text-primary hover:underline">
+              a full ML workflow example
+            </Link>
+            .
           </p>
         </div>
       </section>
 
-      {/* Detailed Architecture Diagram */}
       <section className="mb-20">
         <div className="flex items-center justify-between mb-8">
           <h2 className="font-headline-md text-headline-md text-on-surface">System Architecture</h2>
-          <span className="font-label-caps text-label-caps text-primary bg-primary-fixed px-3 py-1 rounded">Protocol v2.1</span>
+          <Link to="/architecture" className="font-label-caps text-label-caps text-primary bg-primary-fixed px-3 py-1 rounded hover:opacity-90">
+            Architecture docs
+          </Link>
         </div>
         <div className="relative w-full aspect-[16/10] dot-grid border border-outline-variant rounded-xl overflow-hidden p-4 flex items-center justify-center bg-white/50">
           <ArchitectureDiagram />
-          <div className="absolute top-6 left-6 p-3 bg-white border border-outline-variant shadow-sm rounded">
-            <p className="font-label-caps text-[10px] text-outline mb-1">NODE CLUSTER</p>
-            <p className="font-body-md text-[14px] text-primary font-bold">Active & Redundant</p>
-          </div>
         </div>
-        <p className="mt-4 text-sm text-outline italic text-center font-body-md">Fig 1.1: Comprehensive architectural breakdown of the Mnemo Data Life Cycle.</p>
+        <p className="mt-4 text-sm text-outline italic text-center font-body-md">
+          Fig 1.1: Mnemo runtime — SQL parser, catalog, and execution layers.
+        </p>
       </section>
 
-      {/* Quick Links Grid */}
       <section className="mb-20">
-        <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Quick Links</h2>
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-8">SQL Documentation</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
           <FeatureCard
-            icon="hub"
-            title="Distributed Setup"
-            description="Learn how to deploy Mnemo across multi-region clusters with automated partitioning."
-            link="/architecture"
-            linkText="EXPLORE SETUP"
-          />
-          <FeatureCard
-            icon="storage"
-            title="Storage Architecture"
-            description="Deep dive into the Axon columnar storage format and Tiered Memory management."
-            link="/architecture"
-            linkText="STORAGE INTERNALS"
-          />
-          <FeatureCard
             icon="code"
-            title="SQL Reference & Functions"
-            description="Complete Mnemo SQL documentation: queries, DDL, entities, model layer, and grammar reference."
+            title="Mnemo SQL Reference"
+            description="Complete language spec: queries, DDL, expressions, grammar, and parser limitations."
             link="/sql-reference"
-            linkText="VIEW LANGUAGE SPEC"
+            linkText="OPEN SQL DOCS"
             className="md:col-span-2"
+          />
+          <FeatureCard
+            icon="hub"
+            title="First-Class Entities"
+            description="Storage units, nodes, connectors, pipelines, and streams — each with properties and SQL examples."
+            link="/sql-reference/entities"
+            linkText="ENTITY GUIDES"
+          />
+          <FeatureCard
+            icon="model_training"
+            title="ML Workflows"
+            description="Step-by-step churn classification, ETL pipeline, and stream ingestion workflows."
+            link="/sql-reference/workflows/churn-classification"
+            linkText="WORKFLOW EXAMPLES"
           />
         </div>
       </section>
 
-      {/* Technical Note */}
       <section className="mb-20">
-        <div className="bg-[#1A1A1B] rounded-lg p-6 font-code-block text-code-block text-white overflow-hidden relative">
-          <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
-            <span className="font-label-caps text-label-caps text-outline uppercase tracking-widest">Quick Start CLI</span>
-            <span className="material-symbols-outlined text-[18px] cursor-pointer hover:text-primary">content_copy</span>
-          </div>
-          <code className="block text-secondary-fixed">
-            $ mnemo-cli --connect "mnemo://admin:secret@localhost:9000"<br/>
-            <span className="text-outline"># Running health check...</span><br/>
-            $ SELECT version(), cluster_status FROM system.nodes;<br/>
-            <span className="text-tertiary-fixed-dim">| 2.4.0-stable | HEALTHY | 12 Nodes Active |</span>
-          </code>
-        </div>
+        <CodeBlock language="BASH" title="QUICK START · HTTP QUERY" code={quickStartCode} />
       </section>
     </div>
   );

@@ -1,23 +1,51 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import CodeBlock from '../components/docs/CodeBlock';
+
+const dockerComposeYaml = `services:
+  mnemo:
+    build: .
+    image: ttsuma/mnemo:latest
+    ports:
+      - "1143:1143"
+      - "4311:4311"
+    environment:
+      MNEMO_PYTHON: /opt/venv/bin/python
+      MNEMO_ML_RUNTIME: /app/ml_runtime/run.py
+      MNEMO_MODELS_DIR: /app/mnemo_models
+    volumes:
+      - mnemo_data:/tmp/mnemosyne
+      - mnemo_models:/app/mnemo_models
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:1143/ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mnemo_data:
+  mnemo_models:`;
 
 export default function GettingStarted() {
   return (
     <div className="max-w-[900px] mx-auto w-full px-margin-desktop py-16">
-      {/* Hero Section */}
-      <motion.section 
+      <motion.section
         className="mb-16"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
+        <p className="font-label-caps text-label-caps text-secondary mb-4">CORE&OUTLINE · MNEMO</p>
         <h1 className="font-display-lg text-display-lg text-primary mb-6">Getting Started</h1>
         <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-          Get up and running with Mnemo in minutes. This guide will walk you through installation, basic configuration, and your first query.
+          Run Mnemo locally with Docker Compose, verify the server is healthy, and send your first Mnemo SQL query
+          over HTTP. The query endpoint listens on port <strong className="text-on-surface">1143</strong>.
         </p>
       </motion.section>
 
-      {/* Prerequisites */}
-      <motion.section 
+      <motion.section
         className="mb-20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -26,96 +54,124 @@ export default function GettingStarted() {
         <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Prerequisites</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="p-6 border border-outline-variant bg-surface">
-            <span className="material-symbols-outlined text-primary text-[32px] mb-3">memory</span>
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">System Requirements</h3>
+            <span className="material-symbols-outlined text-primary text-[32px] mb-3">deployed_code</span>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Required</h3>
             <ul className="font-body-md text-on-surface-variant space-y-1">
-              <li>• 8GB RAM minimum (16GB recommended)</li>
-              <li>• 4 CPU cores minimum</li>
-              <li>• 50GB free disk space</li>
-              <li>• Linux, macOS, or Windows with WSL2</li>
+              <li>• Docker Engine 24+</li>
+              <li>• Docker Compose v2 (<code className="text-sm">docker compose</code>)</li>
+              <li>• Mnemo source tree (for <code className="text-sm">build: .</code>) or pull <code className="text-sm">ttsuma/mnemo:latest</code></li>
             </ul>
           </div>
           <div className="p-6 border border-outline-variant bg-surface">
-            <span className="material-symbols-outlined text-primary text-[32px] mb-3">code</span>
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Software Dependencies</h3>
+            <span className="material-symbols-outlined text-primary text-[32px] mb-3">lan</span>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Exposed ports</h3>
             <ul className="font-body-md text-on-surface-variant space-y-1">
-              <li>• C++17 compatible compiler</li>
-              <li>• CMake 4.3 or higher</li>
-              <li>• Git</li>
-              <li>• (Optional) Docker for containerized deployment</li>
+              <li>• <strong className="text-on-surface">1143</strong> — HTTP SQL query API</li>
+              <li>• <strong className="text-on-surface">4311</strong> — auxiliary service port</li>
+              <li>• Health check: <code className="text-sm">GET /ping</code></li>
             </ul>
           </div>
         </div>
       </motion.section>
 
-      {/* Installation */}
-      <motion.section 
+      <motion.section
         className="mb-20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
       >
-        <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Installation</h2>
-        
-        <div className="space-y-8">
-          <div className="border-l-4 border-primary bg-surface-container-low p-6">
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">Step 1: Clone the Repository</h3>
-            <div className="bg-[#1A1A1B] rounded-lg p-4 font-code-block text-code-block text-white overflow-hidden">
-              <code className="block text-secondary-fixed">
-                {'git clone https://github.com/mnemo-systems/mnemo.git'}<br/>
-                {'cd mnemo'}
-              </code>
-            </div>
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Setup with Docker Compose</h2>
+
+        <div className="space-y-10">
+          <div>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">
+              Step 1 — Create <code className="text-primary">docker-compose.yml</code>
+            </h3>
+            <p className="font-body-md text-on-surface-variant mb-4">
+              In the Mnemo project root, add a compose file that builds the image, mounts persistent volumes for
+              catalog data and trained models, and configures the Python ML runtime:
+            </p>
+            <CodeBlock language="YAML" title="docker-compose.yml" code={dockerComposeYaml} />
           </div>
 
-          <div className="border-l-4 border-primary bg-surface-container-low p-6">
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">Step 2: Build from Source</h3>
-            <div className="bg-[#1A1A1B] rounded-lg p-4 font-code-block text-code-block text-white overflow-hidden">
-              <code className="block text-secondary-fixed">
-                mkdir build && cd build<br/>
-                cmake -DENABLE_TESTS=ON ..<br/>
-                make -j$(nproc)
-              </code>
-            </div>
+          <div>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">Step 2 — Start the stack</h3>
+            <CodeBlock
+              language="BASH"
+              title="TERMINAL"
+              code={`docker compose up -d
+
+# Watch until healthy (healthcheck hits /ping)
+docker compose ps`}
+            />
           </div>
 
-          <div className="border-l-4 border-primary bg-surface-container-low p-6">
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">Step 3: Start the Server</h3>
-            <div className="bg-[#1A1A1B] rounded-lg p-4 font-code-block text-code-block text-white overflow-hidden">
-              <code className="block text-secondary-fixed">
-                {'./bin/mnemo-server --config ../config/mnemo.yaml'}
-              </code>
-            </div>
+          <div>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-4">Step 3 — Verify the server</h3>
+            <CodeBlock
+              language="BASH"
+              title="HEALTH CHECK"
+              code={`curl -s http://127.0.0.1:1143/ping
+
+# Optional: inspect container logs
+docker compose logs -f mnemo`}
+            />
           </div>
+        </div>
+
+        <div className="mt-8 border-l-4 border-primary bg-surface-container-low p-6">
+          <h3 className="font-headline-sm text-headline-sm text-on-surface mb-3">Environment variables</h3>
+          <ul className="font-body-md text-on-surface-variant space-y-2">
+            <li>
+              <code>MNEMO_PYTHON</code> — Python interpreter used by the ML runtime (<code>/opt/venv/bin/python</code>)
+            </li>
+            <li>
+              <code>MNEMO_ML_RUNTIME</code> — Path to the training/inference runner script
+            </li>
+            <li>
+              <code>MNEMO_MODELS_DIR</code> — Directory for serialized model artifacts (backed by the{' '}
+              <code>mnemo_models</code> volume)
+            </li>
+          </ul>
         </div>
       </motion.section>
 
-      {/* First Query */}
-      <motion.section 
+      <motion.section
         className="mb-20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
         <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Your First Query</h2>
-        <div className="bg-surface-container-low border border-outline-variant rounded-lg p-8">
-          <p className="font-body-md text-on-surface-variant mb-6">
-            Connect to the Mnemo CLI and run your first analytical query:
-          </p>
-          <div className="bg-[#1A1A1B] rounded-lg p-4 font-code-block text-code-block text-white overflow-hidden">
-            <code className="block text-secondary-fixed">
-              {'$ mnemo-cli --connect "mnemo://admin:secret@localhost:9000"'}<br/>
-              <span className="text-outline"># Connected to Mnemo v0.0.1-stable</span><br/>
-              <br/>
-              {'mnemo> SELECT version(), cluster_status FROM system.nodes;'}<br/>
-              <span className="text-tertiary-fixed-dim">| 2.4.0-stable | HEALTHY | 12 Nodes Active |</span>
-            </code>
-          </div>
-        </div>
+        <p className="font-body-md text-on-surface-variant mb-6">
+          Send Mnemo SQL to the HTTP endpoint. No separate CLI is required — use <code>curl</code> or any HTTP client:
+        </p>
+        <CodeBlock
+          language="BASH"
+          title="HTTP GET"
+          code={`curl -G "http://127.0.0.1:1143/" \\
+  --data-urlencode "query=SHOW DATABASES"`}
+        />
+        <CodeBlock
+          language="BASH"
+          title="HTTP GET · SELECT"
+          code={`curl -G "http://127.0.0.1:1143/" \\
+  --data-urlencode "query=SELECT 1"`}
+        />
+        <CodeBlock
+          language="SQL"
+          title="MINIMAL WORKFLOW"
+          code={`CREATE DATABASE IF NOT EXISTS demo;
+USE demo;
+
+CREATE TABLE events (id Int64, ts DateTime, payload String) ENGINE Memory;
+INSERT INTO events VALUES (1, '2025-01-15 10:00:00', 'click');
+
+SELECT count(*) FROM events;`}
+        />
       </motion.section>
 
-      {/* Next Steps */}
-      <motion.section 
+      <motion.section
         className="mb-20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -124,22 +180,34 @@ export default function GettingStarted() {
         <h2 className="font-headline-md text-headline-md text-on-surface mb-8">Next Steps</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 border border-outline-variant bg-surface hover:border-primary transition-colors">
-            <span className="material-symbols-outlined text-primary text-[32px] mb-3">schema</span>
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Explore Architecture</h3>
-            <p className="font-body-md text-on-surface-variant mb-4">Learn about Mnemo's system architecture and design principles.</p>
-            <a href="/architecture" className="text-primary font-label-caps text-label-caps">Learn More</a>
-          </div>
-          <div className="p-6 border border-outline-variant bg-surface hover:border-primary transition-colors">
-            <span className="material-symbols-outlined text-primary text-[32px] mb-3">input</span>
-            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Data Ingestion</h3>
-            <p className="font-body-md text-on-surface-variant mb-4">Connect your data sources and start ingesting data into Mnemo.</p>
-            <a href="/ingestion-engine" className="text-primary font-label-caps text-label-caps">Learn More</a>
-          </div>
-          <div className="p-6 border border-outline-variant bg-surface hover:border-primary transition-colors">
             <span className="material-symbols-outlined text-primary text-[32px] mb-3">code</span>
             <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">SQL Reference</h3>
-            <p className="font-body-md text-on-surface-variant mb-4">Master Mnemo-SQL with our comprehensive reference guide.</p>
-            <a href="/sql-reference" className="text-primary font-label-caps text-label-caps">Learn More</a>
+            <p className="font-body-md text-on-surface-variant mb-4">
+              Full Mnemo SQL syntax: queries, DDL, entities, and grammar.
+            </p>
+            <Link to="/sql-reference" className="text-primary font-label-caps text-label-caps">
+              Open SQL docs
+            </Link>
+          </div>
+          <div className="p-6 border border-outline-variant bg-surface hover:border-primary transition-colors">
+            <span className="material-symbols-outlined text-primary text-[32px] mb-3">model_training</span>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">ML Workflow</h3>
+            <p className="font-body-md text-on-surface-variant mb-4">
+              End-to-end training and prediction once the ML runtime is configured in Compose.
+            </p>
+            <Link to="/sql-reference/workflows/churn-classification" className="text-primary font-label-caps text-label-caps">
+              View workflow
+            </Link>
+          </div>
+          <div className="p-6 border border-outline-variant bg-surface hover:border-primary transition-colors">
+            <span className="material-symbols-outlined text-primary text-[32px] mb-3">schema</span>
+            <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2">Architecture</h3>
+            <p className="font-body-md text-on-surface-variant mb-4">
+              How the Mnemo Decision Support System runtime fits together.
+            </p>
+            <Link to="/architecture" className="text-primary font-label-caps text-label-caps">
+              Learn more
+            </Link>
           </div>
         </div>
       </motion.section>

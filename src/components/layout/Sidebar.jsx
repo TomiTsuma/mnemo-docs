@@ -28,7 +28,13 @@ const navigation = [
   { name: 'SQL Getting Started', icon: 'rocket_launch', path: '/sql-reference/getting-started' },
   { name: 'SQL Queries', icon: 'search', path: '/sql-reference/queries' },
   { name: 'SQL Entities', icon: 'hub', path: '/sql-reference/entities' },
+  { name: 'Data Layer', icon: 'table_chart', path: '/sql-reference/entities/data-layer' },
+  { name: 'Connectors', icon: 'link', path: '/sql-reference/entities/connectors' },
+  { name: 'Pipelines', icon: 'account_tree', path: '/sql-reference/entities/pipelines' },
+  { name: 'Streams', icon: 'stream', path: '/sql-reference/entities/streams' },
   { name: 'SQL Model Layer', icon: 'model_training', path: '/sql-reference/model-layer' },
+  { name: 'Workflow: ML Churn', icon: 'psychology', path: '/sql-reference/workflows/churn-classification' },
+  { name: 'Workflow: ETL', icon: 'sync', path: '/sql-reference/workflows/etl-pipeline' },
   { name: 'SQL Grammar', icon: 'data_object', path: '/sql-reference/grammar' },
   { section: 'Resources' },
   { name: 'Implementation Plan', icon: 'assignment', path: '/implementation' },
@@ -106,16 +112,19 @@ export default function Sidebar() {
       
       <div className="mt-auto border-t border-outline-variant pt-4 flex flex-col gap-2">
         <Link className="flex items-center gap-3 py-2 text-on-surface-variant pl-2 hover:text-primary transition-colors" to="/docs">
-          <span className="material-symbols-outlined text-[20px]">help</span>
-          <span className="font-body-md text-body-md">Support</span>
+          <span className="material-symbols-outlined text-[20px]">menu_book</span>
+          <span className="font-body-md text-body-md">Documentation</span>
         </Link>
-        <Link className="flex items-center gap-3 py-2 text-on-surface-variant pl-2 hover:text-primary transition-colors" to="/security">
-          <span className="material-symbols-outlined text-[20px]">settings</span>
-          <span className="font-body-md text-body-md">Settings</span>
+        <Link className="flex items-center gap-3 py-2 text-on-surface-variant pl-2 hover:text-primary transition-colors" to="/sql-reference/grammar">
+          <span className="material-symbols-outlined text-[20px]">data_object</span>
+          <span className="font-body-md text-body-md">SQL Grammar</span>
         </Link>
-        <button className="mt-4 bg-primary text-on-primary py-2 px-4 rounded font-label-caps text-label-caps hover:opacity-90 transition-opacity">
-          View Github
-        </button>
+        <Link
+          to="/sql-reference"
+          className="mt-4 bg-primary text-on-primary py-2 px-4 rounded font-label-caps text-label-caps hover:opacity-90 transition-opacity text-center"
+        >
+          SQL Reference
+        </Link>
       </div>
     </aside>
   );

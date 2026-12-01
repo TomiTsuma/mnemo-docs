@@ -16,3 +16,8 @@ export { default as sqlOverviewBlueprint } from './17-sql-overview-blueprint.png
 export { default as queryIngestionBlueprint } from './18-query-ingestion-blueprint.png';
 export { default as entitiesTopologyBlueprint } from './19-entities-topology-blueprint.png';
 export { default as mlLifecycleBlueprint } from './20-ml-lifecycle-blueprint.png';
+export { default as dataLayerEntityBlueprint } from './21-data-layer-entity-blueprint.png';
+export { default as connectorEntityBlueprint } from './22-connector-entity-blueprint.png';
+export { default as pipelineEntityBlueprint } from './23-pipeline-entity-blueprint.png';
+export { default as streamEntityBlueprint } from './24-stream-entity-blueprint.png';
+export { default as mlWorkflowBlueprint } from './25-ml-workflow-blueprint.png';
