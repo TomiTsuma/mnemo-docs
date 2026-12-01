@@ -1,0 +1,7 @@
+.git
+node_modules
+dist
+docs
+.verify
+src/generated
+public/search-index.json

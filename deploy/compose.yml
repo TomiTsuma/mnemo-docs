@@ -1,0 +1,28 @@
+# mnemo.coreoutline.com. Served through the Cloudflare tunnel owned by the coreoutline-web project, which must be
+# running first because it owns the shared network. No port is published on the host.
+#
+#   docker compose -f deploy/compose.yml up -d --build
+#
+# The tunnel is remotely managed: the public hostname mnemo.coreoutline.com -> http://mnemo:8080 is added in the
+# Cloudflare dashboard (Zero Trust > Networks > Tunnels > coreoutline-web > Public hostnames).
+name: coreoutline-mnemo
+
+services:
+  # The service name is the DNS name the tunnel uses, and must be unique on the shared network.
+  mnemo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: coreoutline-mnemo:latest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [edge]
+
+networks:
+  edge:
+    external: true
+    name: coreoutline-web_default
