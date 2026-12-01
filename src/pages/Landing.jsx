@@ -26,14 +26,14 @@ export default function Landing() {
             </p>
             <div className="flex items-center gap-base flex-wrap">
               <Link
-                to="/sql-reference"
+                to="/docs/sql-reference"
                 className="bg-primary text-on-primary font-label-caps text-label-caps px-8 py-4 rounded-lg hover:opacity-90 transition-all flex items-center gap-2 group"
               >
                 Mnemo SQL Reference
                 <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </Link>
               <Link
-                to="/sql-reference/getting-started"
+                to="/docs/getting-started/quick-start"
                 className="border border-outline text-primary font-label-caps text-label-caps px-8 py-4 rounded-lg hover:bg-surface-container-low transition-colors"
               >
                 Run Your First Query
@@ -81,7 +81,7 @@ export default function Landing() {
               </p>
             </div>
             <Link
-              to="/sql-reference/grammar"
+              to="/docs/sql-reference/syntax"
               className="mt-4 md:mt-0 bg-surface-container p-base rounded border border-outline-variant flex items-center gap-4 hover:border-primary transition-colors"
             >
               <span className="font-label-caps text-label-caps opacity-60">REFERENCE</span>
@@ -144,21 +144,21 @@ export default function Landing() {
           <p className="font-label-caps text-label-caps text-on-primary/80 mb-4">CORE&OUTLINE · MNEMO</p>
           <h2 className="font-display-lg text-display-lg text-on-primary mb-6">Start with the SQL syntax reference</h2>
           <p className="font-body-lg text-on-primary/90 max-w-2xl mx-auto mb-10">
-            This documentation describes Mnemo SQL in detail — statement grammar, entity properties, worked examples,
-            and end-to-end workflow scripts you can run against a Mnemosyne server.
+            This documentation describes Mnemo SQL in detail : statement syntax, objects and worked examples
+            that run against a Mnemosyne server.
           </p>
           <div className="flex flex-col md:flex-row justify-center gap-base">
             <Link
-              to="/sql-reference"
+              to="/docs/sql-reference"
               className="bg-on-primary text-primary font-label-caps text-label-caps px-10 py-5 rounded-lg hover:bg-primary-fixed-dim transition-colors"
             >
               Open SQL Documentation
             </Link>
             <Link
-              to="/sql-reference/workflows/churn-classification"
+              to="/docs/machine-learning"
               className="border border-on-primary/30 text-on-primary font-label-caps text-label-caps px-10 py-5 rounded-lg hover:bg-on-primary/10 transition-colors"
             >
-              ML Workflow Example
+              Machine Learning
             </Link>
           </div>
         </div>

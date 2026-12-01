@@ -7,13 +7,24 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "docs:build": "node scripts/build-docs.mjs",
+    "docs:verify": "python3.11 scripts/verify_docs.py"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",
+    "github-slugger": "^2.0.0",
+    "highlight.js": "^11.11.2",
+    "mermaid": "^12.4.0",
+    "minisearch": "^7.2.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-router-dom": "^7.16.0"
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.16.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-directive": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,6 +36,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "gray-matter": "^4.0.3",
     "postcss": "^8.5.15",
     "tailwindcss": "^3.4.19",
     "vite": "^8.0.12"

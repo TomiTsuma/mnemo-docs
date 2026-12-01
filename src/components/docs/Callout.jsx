@@ -13,7 +13,7 @@ export default function Callout({ type = 'note', title, children }) {
       </span>
       <div>
         {title && <p className="font-bold text-on-surface mb-1">{title}</p>}
-        <div className="text-on-surface-variant font-body-md">{children}</div>
+        <div className="text-on-surface-variant font-body-md [&>p]:my-0 [&>p+p]:mt-2 [&>*:last-child]:mb-0">{children}</div>
       </div>
     </div>
   );

@@ -17,13 +17,13 @@ export default function Footer() {
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-6">
-          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/sql-reference">
+          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/docs/sql-reference">
             SQL Reference
           </Link>
-          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/getting-started">
+          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/docs/getting-started">
             Getting Started
           </Link>
-          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/security">
+          <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/docs/security">
             Security
           </Link>
           <Link className="text-on-surface-variant hover:text-primary hover:underline transition-colors" to="/docs">

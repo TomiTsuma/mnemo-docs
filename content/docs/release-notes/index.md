@@ -1,0 +1,9 @@
+---
+title: "Release notes"
+sidebar_label: "Release notes"
+sidebar_position: 12
+description: "What changed, release by release."
+doc_type: overview
+---
+
+- [0.1.0-rc2](./0-1-0-rc2.md)

@@ -1,0 +1,230 @@
+{
+ "label": "First-class entities",
+ "position": 3.5,
+ "links": [
+  {
+   "label": "Alert",
+   "path": "/docs/decision-intelligence/alert"
+  },
+  {
+   "label": "Audit log",
+   "path": "/docs/security/audit-log"
+  },
+  {
+   "label": "Cluster",
+   "path": "/docs/storage-and-cluster/cluster"
+  },
+  {
+   "label": "Connector",
+   "path": "/docs/data-integration/connectors/create-connector"
+  },
+  {
+   "label": "Consumer group",
+   "path": "/docs/data-integration/streams/consumer-group"
+  },
+  {
+   "label": "Dashboard",
+   "path": "/docs/decision-intelligence/dashboard"
+  },
+  {
+   "label": "Data quality rule",
+   "path": "/docs/data-integration/pipelines/data-quality"
+  },
+  {
+   "label": "Database",
+   "path": "/docs/sql-reference/statements/create-database"
+  },
+  {
+   "label": "Dataset",
+   "path": "/docs/machine-learning/dataset"
+  },
+  {
+   "label": "Decision",
+   "path": "/docs/decision-intelligence/decision"
+  },
+  {
+   "label": "Document collection",
+   "path": "/docs/data-integration/search/document-collection"
+  },
+  {
+   "label": "Edge type",
+   "path": "/docs/sql-reference/catalog-objects/edge-type"
+  },
+  {
+   "label": "Environment",
+   "path": "/docs/security/environment"
+  },
+  {
+   "label": "Feature set",
+   "path": "/docs/machine-learning/feature-set"
+  },
+  {
+   "label": "Graph",
+   "path": "/docs/sql-reference/catalog-objects/graph"
+  },
+  {
+   "label": "Index",
+   "path": "/docs/sql-reference/catalog-objects/secondary-index"
+  },
+  {
+   "label": "Insight",
+   "path": "/docs/decision-intelligence/insight"
+  },
+  {
+   "label": "Job",
+   "path": "/docs/data-integration/pipelines/job"
+  },
+  {
+   "label": "Knowledge base",
+   "path": "/docs/sql-reference/catalog-objects/knowledge-base"
+  },
+  {
+   "label": "KPI",
+   "path": "/docs/decision-intelligence/kpi"
+  },
+  {
+   "label": "Materialized view",
+   "path": "/docs/sql-reference/views/materialized-views"
+  },
+  {
+   "label": "Metric",
+   "path": "/docs/decision-intelligence/metric"
+  },
+  {
+   "label": "Model",
+   "path": "/docs/machine-learning/model"
+  },
+  {
+   "label": "Model endpoint",
+   "path": "/docs/machine-learning/model-endpoint"
+  },
+  {
+   "label": "Model template",
+   "path": "/docs/machine-learning/model-template"
+  },
+  {
+   "label": "Monitor",
+   "path": "/docs/decision-intelligence/monitor"
+  },
+  {
+   "label": "Node",
+   "path": "/docs/storage-and-cluster/node"
+  },
+  {
+   "label": "Node type",
+   "path": "/docs/sql-reference/catalog-objects/node-type"
+  },
+  {
+   "label": "Organization",
+   "path": "/docs/security/organization"
+  },
+  {
+   "label": "Pipeline",
+   "path": "/docs/data-integration/pipelines/pipeline"
+  },
+  {
+   "label": "Policy",
+   "path": "/docs/security/policy"
+  },
+  {
+   "label": "Project",
+   "path": "/docs/security/project"
+  },
+  {
+   "label": "Recommendation",
+   "path": "/docs/decision-intelligence/recommendation"
+  },
+  {
+   "label": "Replica group",
+   "path": "/docs/storage-and-cluster/replica-group"
+  },
+  {
+   "label": "Resource pool",
+   "path": "/docs/storage-and-cluster/resource-pool"
+  },
+  {
+   "label": "Role",
+   "path": "/docs/security/role"
+  },
+  {
+   "label": "Schema",
+   "path": "/docs/sql-reference/catalog-objects/schema"
+  },
+  {
+   "label": "Search index",
+   "path": "/docs/data-integration/search/create-search-index"
+  },
+  {
+   "label": "Secret",
+   "path": "/docs/security/secret"
+  },
+  {
+   "label": "Shard group",
+   "path": "/docs/storage-and-cluster/shard-group"
+  },
+  {
+   "label": "Stage",
+   "path": "/docs/data-integration/pipelines/stage"
+  },
+  {
+   "label": "Storage unit",
+   "path": "/docs/storage-and-cluster/storage-unit"
+  },
+  {
+   "label": "Stream",
+   "path": "/docs/data-integration/streams/stream"
+  },
+  {
+   "label": "Stream processor",
+   "path": "/docs/data-integration/streams/stream-processor"
+  },
+  {
+   "label": "Table",
+   "path": "/docs/sql-reference/statements/tables"
+  },
+  {
+   "label": "Task",
+   "path": "/docs/data-integration/pipelines/task"
+  },
+  {
+   "label": "Tier policy",
+   "path": "/docs/storage-and-cluster/tier-policy"
+  },
+  {
+   "label": "Topic",
+   "path": "/docs/data-integration/streams/topic"
+  },
+  {
+   "label": "Training job",
+   "path": "/docs/machine-learning/training-job"
+  },
+  {
+   "label": "Trigger",
+   "path": "/docs/data-integration/pipelines/trigger"
+  },
+  {
+   "label": "Tuning job",
+   "path": "/docs/machine-learning/tuning-job"
+  },
+  {
+   "label": "User",
+   "path": "/docs/security/user"
+  },
+  {
+   "label": "Vector index",
+   "path": "/docs/sql-reference/catalog-objects/vector-index"
+  },
+  {
+   "label": "View",
+   "path": "/docs/sql-reference/views/create-view"
+  },
+  {
+   "label": "Visualization",
+   "path": "/docs/decision-intelligence/visualization"
+  },
+  {
+   "label": "Window",
+   "path": "/docs/data-integration/streams/window"
+  }
+ ]
+}

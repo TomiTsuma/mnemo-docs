@@ -76,3 +76,14 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: #737685;
 }
+
+/* Syntax highlighting for fenced code (rehype-highlight / highlight.js classes) on the dark code surface. */
+pre code.hljs { background: transparent; padding: 0; display: block; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #ffb599; font-weight: 600; }
+.hljs-built_in, .hljs-title, .hljs-type, .hljs-class .hljs-title { color: #dbe1ff; }
+.hljs-string, .hljs-regexp, .hljs-addition { color: #9fe0b2; }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: #ffd68a; }
+.hljs-comment, .hljs-quote { color: #7d8394; font-style: italic; }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-name, .hljs-property { color: #b3c5ff; }
+.hljs-meta, .hljs-operator, .hljs-punctuation { color: #c3c6d6; }
+.hljs-deletion { color: #ffb4ab; }
