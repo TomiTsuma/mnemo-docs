@@ -314,6 +314,24 @@ yes  case_sensitive  empty_needle  number_as_text  null_arg
 (1 row)
 ```
 
+## replaceAll, position and splitByChar {#split}
+
+`replaceAll` is the same as `replace`. `position(haystack, needle)` is the 1-based character index, `0` when absent.
+`splitByChar(separator, s)` splits on one character and returns a JSON array of strings, which the
+[JSON functions](/docs/sql-reference/functions/conversion-and-json) can read.
+
+```sql
+SELECT replaceAll('a-b-c', '-', '/') AS replaced, position('hello', 'l') AS first_l,
+       splitByChar(',', 'a,b,c') AS parts, JSONExtractString(splitByChar(',', 'a,b,c'), 1) AS second;
+```
+
+```result
+replaced  first_l  parts          second
+--------  -------  -------------  ------
+a/b/c     3        ["a","b","c"]  a
+(1 row)
+```
+
 ## Using the functions in a query
 
 String functions work anywhere an expression is allowed: select list, `WHERE`, `GROUP BY`, `HAVING`, and as arguments to aggregates.

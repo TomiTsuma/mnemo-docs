@@ -10,15 +10,15 @@ A `FROM CONNECTOR` clause makes a resource of an external system the source of a
 fetches the resource when the statement runs, turns the response into rows, and then evaluates the rest of the query
 (`WHERE`, `GROUP BY`, `ORDER BY`, joins, `LIMIT`) itself. Nothing is cached: every statement fetches again.
 
-Only the [REST connector](/docs/data-integration/connectors/rest-connector) can be read in this release. A
-[PostgreSQL](/docs/data-integration/connectors/postgres-connector) or [S3](/docs/data-integration/connectors/s3-connector)
-connector fails with a "not implemented" error.
+[REST](/docs/data-integration/connectors/rest-connector),
+[PostgreSQL](/docs/data-integration/connectors/postgres-connector) and
+[S3](/docs/data-integration/connectors/s3-connector) connectors can all be read.
 
 ## Syntax {#syntax}
 
 ```syntax
 SELECT <select list>
-FROM CONNECTOR <connector>.<resource> [[AS] <alias>]
+FROM CONNECTOR <connector>.<resource>[(<param> => <value>, ...)] [[AS] <alias>]
     [[LEFT] JOIN <table> [[AS] <alias>] ON <condition>]
     [WHERE <condition>] [GROUP BY ...] [HAVING ...] [ORDER BY ...] [LIMIT ...]
 
@@ -28,12 +28,11 @@ INSERT INTO <table> [(<column>, ...)] SELECT <select list> FROM CONNECTOR <conne
 | Part | Required | Meaning |
 |---|---|---|
 | `<connector>` | required | An existing connector. |
-| `.<resource>` | required | The resource to read, a single identifier written after a dot with no spaces. For a REST connector it is appended to `BASE_URL` as the request path. Without the dot the statement fails with `Parser: expected . after connector name`. |
+| `.<resource>` | required | What to read: a REST path, a PostgreSQL table, or an S3 object key. An identifier, or a quoted string for names such as `'exports/a.csv'` or `'sales.orders'`. |
+| `(<param> => <value>)` | optional | REST only: query parameters for this read. |
 | `[AS] <alias>` | optional | A name for the resource. With an alias, columns are qualified by it (`c.id`), and `SELECT *` returns `c.id` rather than `id`. Always use one when you join. |
 
-The resource name is an ordinary identifier: it cannot contain `/`, and it cannot be a reserved word (for example a
-resource named `databases` fails with `Parser: expected table name`). Quoting does not help. Put path prefixes in
-`BASE_URL`.
+An unquoted resource cannot be a reserved word; quote it.
 
 ## Column resolution and types {#types}
 
@@ -41,8 +40,8 @@ The connector returns a set of columns, and the query is checked against them wh
 
 - A column that the resource does not have is an error, the same as for a table: `Unknown column: <name>`.
   The check is made after the read, so the read still counts in the connector's metrics.
-- The columns are the keys of the **first** object in the JSON array, in alphabetical order. Keys that only
-  later objects have are not columns. See the [REST connector](/docs/data-integration/connectors/rest-connector#response-format).
+- For REST the columns are every key in any row, sorted by name; see
+  [response shapes](/docs/data-integration/connectors/rest-connector#response-format).
 - A resource that returns `[]` has no columns, so there is nothing to check: selecting any column name from it
   returns zero rows without an error.
 - **Every column is text** (`String`), including numbers, booleans and `null`. This has consequences for
@@ -58,8 +57,8 @@ The connector returns a set of columns, and the query is checked against them wh
 | `SUM(CAST(age AS Int64))` | numeric sum: correct |
 
 So convert with `CAST(<column> AS <type>)` before comparing or computing, and select the cast under an alias if you
-want to sort by it (`SELECT CAST(points AS Int64) AS p ... ORDER BY p`). A JSON `null` is the text `null`, and a
-missing key is the empty string: filter them with `= 'null'` and `= ''`.
+want to sort by it (`SELECT CAST(points AS Int64) AS p ... ORDER BY p`). A null and a missing value are both the
+empty string: filter them with `= ''`.
 
 `COUNT(*)`, `DISTINCT`, `GROUP BY` on a text column, `IN` lists of text, `LIMIT` and aliases work as they do on a
 table.
@@ -229,17 +228,15 @@ name  tier
 ### LIMIT {#limit}
 
 When a query has a `LIMIT` and nothing that could drop or reorder rows (no `WHERE`, `ORDER BY`, aggregate or window
-function), only that many rows are taken from the response. The service is still asked for the whole resource: a
-REST connector has no way to ask for a page. With a `WHERE` or `ORDER BY`, all rows are read and the limit is applied
-at the end.
+function), only that many rows are taken. A paginated REST connector then stops asking for pages, and PostgreSQL is
+asked for that many rows. With a `WHERE` or `ORDER BY`, all rows are read and the limit is applied at the end.
 
 ## Behaviour {#behaviour}
 
 - **Evaluated at run time.** A view whose query reads `FROM CONNECTOR` fetches the resource each time the view is
   queried, and a derived table `FROM (SELECT ... FROM CONNECTOR ...) AS s` works too.
-- **Failures.** A refused connection or a timeout is `REST connector: HTTP request failed`; any non-2xx status is
-  `REST connector: HTTP <status>`; a body that is not a JSON array of flat objects is one of the parse errors listed
-  under [connector errors](/docs/data-integration/connectors/connector-errors). A failed read changes no data.
+- **Failures.** A failed read changes no data. The messages are listed under
+  [connector errors](/docs/data-integration/connectors/connector-errors).
 - **Metrics.** Every read adds one to the connector's `reads` and its returned rows to `rows_read`; see
   [`SHOW CONNECTOR METRICS`](/docs/data-integration/connectors/show-connectors#metrics).
 - **Not supported.** `FROM <table> JOIN CONNECTOR ...` and `JOIN CONNECTOR` between two connectors fail with
@@ -271,15 +268,10 @@ CREATE CONNECTOR malformed TYPE REST BASE_URL 'crm.example.com';
 SELECT * FROM CONNECTOR malformed.customers;
 ```
 
-A reserved word as the resource, and a connector that cannot be read yet:
+A reserved word as an unquoted resource:
 
 ```sql error="Parser: expected table name"
 SELECT * FROM CONNECTOR offline.databases;
-```
-
-```sql error="SELECT FROM POSTGRES connector is not implemented in Phase 1"
-CREATE CONNECTOR warehouse TYPE POSTGRES HOST 'db.example.com' PORT 5432 DATABASE 'sales' USER 'reader';
-SELECT * FROM CONNECTOR warehouse.customers;
 ```
 
 Joining the other way round is a syntax error:

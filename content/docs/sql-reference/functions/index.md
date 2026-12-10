@@ -16,5 +16,6 @@ doc_type: overview
 
 `IF`, `COALESCE` and `IFNULL` are listed with the conditional functions. Full-text matching is done with
 [search](/docs/data-integration/search). JSON helpers are `JSONHas`, `JSONExtractString`, `JSONExtractInt`,
-`JSONExtractUInt`, `JSONExtractFloat` and `JSONExtractBool`, each taking a JSON string and a key.
+`JSONExtractUInt`, `JSONExtractFloat`, `JSONExtractBool` and `JSONExtractRaw`, described with the
+[conversion functions](/docs/sql-reference/functions/conversion-and-json).
 A function that is not listed is not available and reports an unknown-function error.

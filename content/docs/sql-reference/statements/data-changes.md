@@ -11,6 +11,7 @@ doc_type: reference
 ```syntax
 INSERT INTO <table> [(<column>, ...)] VALUES (<value>, ...) [, ...]
 INSERT INTO <table> [(<column>, ...)] SELECT ...
+    [ON CONFLICT (<key> [, ...]) {DO NOTHING | DO UPDATE}]
 ```
 
 ```sql
@@ -42,6 +43,34 @@ Error: Exception: Invalid Int64 value: 'abc'
 
 To load from an external system see [connectors](/docs/data-integration/connectors). Because one request is limited
 to 65,536 bytes, split large loads into several `INSERT` statements.
+
+### ON CONFLICT {#on-conflict}
+
+`ON CONFLICT` makes a load safe to repeat. It names the key columns and says what to do with a row whose key is
+already in the table: `DO NOTHING` skips it, `DO UPDATE` replaces the other columns of the existing row.
+
+```sql
+CREATE TABLE stock (sku Int64, qty Int64);
+INSERT INTO stock VALUES (1, 5), (2, 7);
+INSERT INTO stock VALUES (2, 100), (3, 9) ON CONFLICT (sku) DO NOTHING;
+INSERT INTO stock VALUES (1, 50) ON CONFLICT (sku) DO UPDATE;
+SELECT sku, qty FROM stock ORDER BY sku;
+```
+
+```result
+sku  qty
+---  ---
+1    50
+2    7
+3    9
+(3 rows)
+```
+
+- Rows of one load with the same key count once: the first for `DO NOTHING`, the last for `DO UPDATE`.
+- `NULL` keys are equal to each other.
+- The table has no declared unique key: a plain `INSERT` still adds duplicates.
+- `DO UPDATE SET ...` is not supported; every non-key column is replaced.
+- `DO UPDATE` on existing keys rewrites the table and is **not crash-safe**. `DO NOTHING` only appends.
 
 ## UPDATE {#update}
 

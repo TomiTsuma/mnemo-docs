@@ -38,8 +38,6 @@ error: it returns `ok` = `false` with the message in the `message` column (see
 | `Parser: expected FROM after DISCOVER SCHEMA` | `FROM` is missing. | As above. |
 | `Parser: expected CONNECTOR after FROM` | The word `CONNECTOR` is missing. | As above. |
 | `REST connector: unable to discover schema; set SCHEMA or RESOURCES property` | Neither property is set, and `BASE_URL` did not return a JSON object (including when it could not be reached). | Set `SCHEMA`. |
-| `POSTGRES schema discovery is not implemented in Phase 1` | Not implemented. | |
-| `S3 schema discovery is not implemented in Phase 1` | Not implemented. | |
 
 ## HTTP errors (REST connector) {#http}
 
@@ -47,12 +45,22 @@ These come from `SELECT`, `EXPORT`, and as the `message` of a failed `TEST`.
 
 | Message | Cause | Fix |
 |---|---|---|
-| `REST connector: HTTP request failed` | No response: connection refused, unknown host, timeout (5 seconds), or the connector points at the Mnemosyne server itself. | Check the host, port and network. From a container, `127.0.0.1` is the container. |
+| `REST connector: HTTP request failed: <reason>` | No response: could not connect, timed out, or an untrusted TLS certificate. Also when the connector points at the Mnemosyne server itself. | Check the host, port and network. From a container, `127.0.0.1` is the container. |
 | `REST connector: HTTP request failed while exporting to <resource>` | The same, during `EXPORT` (30-second response timeout). | As above. The service may still have received the request if only the response timed out. |
-| `REST connector: HTTP <status>` | The service answered with a status outside 2xx. An `https://` URL typically gives `HTTP 400` because no TLS is used. | Check the path, the credentials and the scheme. |
+| `REST connector: HTTP <status>` | The service answered outside 2xx. `(rate limited)`, `(server error)` or `(authentication failed)` follows where it applies, and `(after N retries)` when retries were used. | Check the path and credentials; set `RETRIES`. |
 | `REST connector: HTTP <status> while exporting to <resource>` | The same, during `EXPORT`. | As above. |
 | `REST connector: invalid URL` | `BASE_URL` has no `://`. | `ALTER CONNECTOR <name> SET BASE_URL 'http://...'` |
 | `Error: stoi` | The port in `BASE_URL` is not a number. | Correct `BASE_URL`. |
+
+## PostgreSQL and S3 {#postgres-s3}
+
+| Message starts with | Cause |
+|---|---|
+| `POSTGRES connector: cannot connect to <host>:<port>:` | Host, port, credentials, database or SSL mode. |
+| `POSTGRES connector: reading '<resource>' failed:` / `writing` | PostgreSQL refused the statement; its message follows. |
+| `S3 connector: ACCESS_KEY and SECRET_KEY are required` | A key is missing. |
+| `S3 connector: cannot reach <endpoint>` | Nothing answered. |
+| `S3 connector: <operation> failed with HTTP <status>` | The store refused; its error code and message follow. |
 
 ## Reading {#reading}
 
@@ -61,15 +69,10 @@ These come from `SELECT`, `EXPORT`, and as the `message` of a failed `TEST`.
 | `Parser: expected . after connector name` | The resource is missing. | `FROM CONNECTOR <name>.<resource>` |
 | `Parser: expected an alias after AS` | `AS` is not followed by a name. | Add the alias. |
 | `Unknown column: <column>` | The resource's first object has no such key. | `SELECT *` to see the columns. |
-| `REST connector: expected JSON array response` | The body is not a JSON array. | Point at an endpoint that returns an array. |
-| `REST connector: expected JSON object in array` | An array element is not an object. | As above. |
-| `REST connector: expected string in JSON` | An object has a nested object or array value, or is malformed. | Serve flat objects. |
 | `Arithmetic requires numeric operands` | Arithmetic on a connector column, which is text. | `CAST` the column. |
 | `SUM needs numeric values` | `SUM` over a text column. | `SUM(CAST(<column> AS Int64))` |
 | `INSERT ... SELECT column count mismatch: target has <n> columns, SELECT returns <m>` | The select list does not match the table. | List the columns on both sides. |
 | `INSERT ... SELECT: cannot convert value '<v>' to column type <type>` | A value does not fit the column. | Change the column type or filter the rows. |
-| `SELECT FROM POSTGRES connector is not implemented in Phase 1` | Not implemented. | |
-| `SELECT FROM S3 connector is not implemented in Phase 1` | Not implemented. | |
 
 A comparison between a connector column and a number is not an error: it returns no rows. See
 [column types](/docs/data-integration/connectors/reading-from-a-connector#types).
@@ -86,8 +89,6 @@ A comparison between a connector column and a number is not an error: it returns
 | `EXPORT MODE MERGE is not supported yet; use APPEND or OVERWRITE` (or `UPSERT`) | The mode is not implemented. |
 | `Unknown EXPORT MODE '<word>'; expected APPEND or OVERWRITE` | Not a mode. |
 | `Unknown table: <name>` | The source does not exist. |
-| `EXPORT TO POSTGRES connector is not implemented in Phase 1` | Not implemented. |
-| `EXPORT TO S3 connector is not implemented in Phase 1` | Not implemented. |
 
 The code also defines `Connector <name> does not support WRITE` and
 `REST connector: cannot export column '<column>' of type <type>`. No statement reaches them in this release: every

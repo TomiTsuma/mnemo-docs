@@ -91,11 +91,23 @@ site       String
 
 ## Errors {#errors}
 
-A qualified name is a syntax error, and so is a missing name:
+A table in another database can be named with its database:
 
-```sql error="unexpected token '.'"
-DESCRIBE docs_describe.readings;
+```sql
+CREATE DATABASE docs_q;
+CREATE TABLE docs_q.readings (id Int64, value Float64);
+DESCRIBE docs_q.readings;
 ```
+
+```result
+name   type
+-----  -------
+id     Int64
+value  Float64
+(2 rows)
+```
+
+A missing name is a syntax error:
 
 ```sql error="expected table name"
 DESCRIBE;

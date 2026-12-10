@@ -15,7 +15,7 @@ curl -u admin:$MNEMO_ADMIN_PASSWORD 'http://localhost:1143/query?query=SELECT+1&
 curl -u admin:$MNEMO_ADMIN_PASSWORD --data-binary 'SHOW DATABASES' http://localhost:1143/query
 ```
 
-One request runs one statement. A request larger than 65,536 bytes is rejected with `413`.
+One request runs one statement. A second statement after `;` is a syntax error (a single trailing `;` is fine). A request larger than 65,536 bytes is rejected with `413`.
 
 A successful response in the default `JSON` format:
 

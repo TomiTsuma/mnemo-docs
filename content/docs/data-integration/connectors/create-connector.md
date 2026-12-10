@@ -37,8 +37,8 @@ write it and compared case-sensitively: `base_url` is not `BASE_URL`.
 | `TYPE` | Required properties | Implemented operations | Page |
 |---|---|---|---|
 | `REST` | `BASE_URL` | `TEST`, `DISCOVER`, `SELECT ... FROM CONNECTOR`, `EXPORT` | [REST connector](/docs/data-integration/connectors/rest-connector) |
-| `POSTGRES` or `POSTGRESQL` | `HOST`, `PORT`, `DATABASE`, `USER` | none: the definition is stored and validated, nothing connects | [PostgreSQL connector](/docs/data-integration/connectors/postgres-connector) |
-| `S3` | `BUCKET`, `ENDPOINT` | none: the definition is stored and validated, nothing connects | [S3 connector](/docs/data-integration/connectors/s3-connector) |
+| `POSTGRES` or `POSTGRESQL` | `HOST`, `PORT`, `DATABASE`, `USER` | test, discover, read, export | [PostgreSQL connector](/docs/data-integration/connectors/postgres-connector) |
+| `S3` | `BUCKET`, `ENDPOINT` (and `ACCESS_KEY`, `SECRET_KEY` to connect) | test, discover, read, export | [S3 connector](/docs/data-integration/connectors/s3-connector) |
 
 A property is "required" when it must be present and non-empty. Nothing checks the value's format: `PORT 'abc'` is
 accepted for a PostgreSQL connector, and a REST `BASE_URL` that is not a URL is accepted (it fails later, when used).

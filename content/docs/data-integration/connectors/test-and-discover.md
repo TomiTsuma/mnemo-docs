@@ -23,15 +23,15 @@ TEST CONNECTOR <name>
 | `name` | The connector's name. |
 | `ok` | The text `true` or `false`. |
 | `latency_ms` | How long the check took, in milliseconds. It varies from run to run. |
-| `message` | `Connection successful`, or the reason for the failure. |
+| `message` | What succeeded, or the reason for the failure. |
 
 What is checked depends on the type:
 
 | Type | What `TEST` does | Messages |
 |---|---|---|
 | `REST` | A `GET` of `BASE_URL` itself. Any 2xx status is success; the body is ignored. | `Connection successful`; `REST connector: HTTP <status>`; `REST connector: HTTP request failed` (no answer within 5 seconds, connection refused, unknown host); `REST connector: invalid URL` (no `://` in `BASE_URL`) |
-| `POSTGRES` | Re-runs the property validation only. No connection is made. | `POSTGRES connector configuration valid (catalog only)` |
-| `S3` | Re-runs the property validation only. No connection is made. | `S3 connector configuration valid (catalog only)` |
+| `POSTGRES` | Connects with the credentials and asks for the server version. | `connected to PostgreSQL <version>`; `POSTGRES connector: cannot connect to ...` |
+| `S3` | A signed `HEAD` on the bucket. | `bucket '<name>' reachable and the credentials are accepted`; `S3 connector: ... HTTP 403` or `404` |
 
 A test that fails is **not** an exception: the statement succeeds and returns `ok` = `false` with the reason in
 `message`. The exceptions are an unknown connector, and the unusual cases listed under [Errors](#errors).
@@ -68,20 +68,6 @@ SHOW CONNECTOR STATUS malformed;
 name       status    last_test_ok  last_test_latency_ms  last_test_message
 ---------  --------  ------------  --------------------  ---------------------------
 malformed  DEGRADED  false         0                     REST connector: invalid URL
-(1 row)
-```
-
-PostgreSQL and S3 connectors pass as long as their properties are complete:
-
-```sql
-CREATE CONNECTOR warehouse TYPE POSTGRES HOST 'db.example.com' PORT 5432 DATABASE 'sales' USER 'reader';
-TEST CONNECTOR warehouse;
-```
-
-```result
-name       ok    latency_ms  message
----------  ----  ----------  -----------------------------------------------------
-warehouse  true  0           POSTGRES connector configuration valid (catalog only)
 (1 row)
 ```
 
@@ -166,7 +152,9 @@ For a REST connector the names come from, in this order:
    keys. Any other body, or a failed request, ends in an error.
 
 Whitespace is removed from the lists, and the order of the list is kept. The names are not checked against the
-service: the list is only what you declared. For PostgreSQL and S3 connectors the statement is not implemented.
+service: the list is only what you declared.
+
+For PostgreSQL the names are the database's tables and views, and for S3 the object keys under `PREFIX`.
 Each call counts as a discovery in the connector's metrics.
 
 ### Examples {#discover-examples}
@@ -223,10 +211,6 @@ is hidden behind this message:
 ```sql error="REST connector: unable to discover schema; set SCHEMA or RESOURCES property"
 CREATE CONNECTOR silent TYPE REST BASE_URL 'http://127.0.0.1:1';
 DISCOVER SCHEMA FROM CONNECTOR silent;
-```
-
-```sql error="POSTGRES schema discovery is not implemented in Phase 1"
-DISCOVER SCHEMA FROM CONNECTOR warehouse;
 ```
 
 ```sql error="Unknown connector: nosuch"

@@ -6,6 +6,9 @@ description: "Define a table, change its columns, empty it and remove it."
 doc_type: reference
 ---
 
+`DROP TABLE`, `ALTER TABLE`, `TRUNCATE TABLE` and `DESCRIBE` accept `database.table`. The statement runs in that
+database and the current database is unchanged.
+
 ## CREATE TABLE {#create-table}
 
 ```syntax

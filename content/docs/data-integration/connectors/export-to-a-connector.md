@@ -9,9 +9,9 @@ doc_type: reference
 `EXPORT TABLE` reads every row of a table, view or materialized view and writes them to a resource of an external
 system through a connector. The statement returns one row that says what was written and where.
 
-Only the [REST connector](/docs/data-integration/connectors/rest-connector) can be written to in this release.
-[PostgreSQL](/docs/data-integration/connectors/postgres-connector) and [S3](/docs/data-integration/connectors/s3-connector)
-connectors fail with a "not implemented" error.
+[REST](/docs/data-integration/connectors/rest-connector),
+[PostgreSQL](/docs/data-integration/connectors/postgres-connector) and
+[S3](/docs/data-integration/connectors/s3-connector) connectors can all be written to.
 
 ## Syntax {#syntax}
 
@@ -23,7 +23,7 @@ EXPORT TABLE [<database>.]<source> TO CONNECTOR <connector>[.<resource>] [MODE <
 |---|---|---|---|
 | `<source>` | required | | A table, a view or a materialized view, optionally qualified with its database. Every column and row is exported. |
 | `<connector>` | required | | An existing connector. |
-| `.<resource>` | optional | the source's name, without the database | The resource to write, a single identifier after a dot. For a REST connector it is appended to `BASE_URL`. |
+| `.<resource>` | optional | the source's name, without the database | What to write: a REST path, a PostgreSQL table, or an S3 object key (a quoted string; S3 needs one, for its extension). |
 | `MODE <mode>` | optional | `APPEND` | `APPEND` adds the rows to the resource; `OVERWRITE` replaces its contents. The word is case-insensitive and may be quoted. `MERGE` and `UPSERT` are recognised and refused. |
 
 The keyword is `TABLE` for all three kinds of source: `EXPORT TABLE my_view TO CONNECTOR ...` exports a view.
@@ -39,6 +39,12 @@ To export only some rows or columns, create a view over the table and export the
 | `rows` | Int64 | The number of rows sent. |
 
 ## What is sent {#what-is-sent}
+
+| Connector | `APPEND` | `OVERWRITE` |
+|---|---|---|
+| REST | `POST` of a JSON array | `PUT` of a JSON array |
+| PostgreSQL | `COPY` into the table | `TRUNCATE`, then `COPY`, in one transaction |
+| S3 | read the object, add the rows, `PUT` it back | `PUT` of the new object |
 
 For a REST connector the whole source is encoded as one JSON array, with one object per row and the keys in the
 table's column order, and sent in **one** HTTP request:
@@ -61,8 +67,8 @@ Values are encoded as follows:
 | `Int8` to `Int64`, `UInt8` to `UInt64` | a number (`UInt64` values are kept in full: `18446744073709551615` is sent as is) |
 | `Float32`, `Float64` | a number; `NaN` and infinities become `null` |
 | `String` | a string, with `"`, `\`, newline, carriage return, tab and control characters escaped; non-ASCII text is sent as UTF-8 |
-| `Date` | a number: the days since 1970-01-01 |
-| `DateTime` | a number: the seconds since 1970-01-01 00:00:00 UTC |
+| `Date` | ISO text, for example `"2026-01-02"` |
+| `DateTime` | ISO text, for example `"2026-01-02 03:04:05"` |
 | a null value | `null` |
 
 Encoding happens before the connection is opened, so a value that cannot be encoded fails the statement with no
@@ -189,7 +195,7 @@ crm        customers  OVERWRITE  3
 (1 row)
 ```
 
-Dates and times are sent as numbers, as listed above. An export with a `Date` and a `DateTime` column:
+Dates and times are sent as ISO text, as listed above. An export with a `Date` and a `DateTime` column:
 
 ```sql no-run
 CREATE TABLE invoices (id Int64, amount Float64, paid UInt8, due Date, created DateTime, note String);
@@ -226,7 +232,7 @@ PUT /seniors application/json [{"id":2,"name":"Bob"},{"id":3,"name":"Charlie"}]
 PUT /stats application/json [{"n":3}]
 POST /copy application/json [{"id":1,"name":"Alice","age":25},{"id":2,"name":"Bob","age":30},{"id":3,"name":"Charlie","age":35}]
 PUT /customers application/json [{"id":1,"name":"Alice","age":25},{"id":2,"name":"Bob","age":30},{"id":3,"name":"Charlie","age":35}]
-POST /invoices application/json [{"id":7,"amount":19.5,"paid":1,"due":20455,"created":1767323045,"note":"say \"hi\""}]
+POST /invoices application/json [{"id":7,"amount":19.5,"paid":1,"due":"2026-01-02","created":"2026-01-02 03:04:05","note":"say \"hi\""}]
 POST /rejects application/json [{"id":1,"name":"Alice","age":25},{"id":2,"name":"Bob","age":30},{"id":3,"name":"Charlie","age":35}]
 ```
 
@@ -244,10 +250,7 @@ POST /rejects application/json [{"id":1,"name":"Alice","age":25},{"id":2,"name":
   capability (every type has it), then the source is read, and only then is the driver called. An unknown source
   table is therefore reported before a "not implemented" connector type is.
 - **Round trip.** What you export can be read back with
-  [`SELECT ... FROM CONNECTOR`](/docs/data-integration/connectors/reading-from-a-connector) if the service serves it:
-  the values come back as text. Mnemosyne sends non-ASCII text as UTF-8, but if the service answers with `\u`
-  escapes (many JSON libraries do by default, including the mock server above), the escape is not decoded: the
-  letter `ü` comes back as the five characters `u00fc`.
+  [`SELECT ... FROM CONNECTOR`](/docs/data-integration/connectors/reading-from-a-connector): the values come back as text.
 - **Metrics.** Each export that reaches the connector adds one to `writes` and its row count to `rows_written`; a
   failure adds one to `failures`. See [`SHOW CONNECTOR METRICS`](/docs/data-integration/connectors/show-connectors#metrics).
 
@@ -293,18 +296,6 @@ A `BASE_URL` that is not a URL:
 ```sql error="REST connector: invalid URL"
 CREATE CONNECTOR malformed TYPE REST BASE_URL 'crm.example.com';
 EXPORT TABLE customers TO CONNECTOR malformed;
-```
-
-Connector types that cannot be written to:
-
-```sql error="EXPORT TO POSTGRES connector is not implemented in Phase 1"
-CREATE CONNECTOR warehouse TYPE POSTGRES HOST 'db.example.com' PORT 5432 DATABASE 'sales' USER 'reader';
-EXPORT TABLE customers TO CONNECTOR warehouse;
-```
-
-```sql error="EXPORT TO S3 connector is not implemented in Phase 1"
-CREATE CONNECTOR lake TYPE S3 BUCKET 'raw-events' ENDPOINT 'http://minio.example.com:9000';
-EXPORT TABLE customers TO CONNECTOR lake;
 ```
 
 Syntax errors name what is missing:

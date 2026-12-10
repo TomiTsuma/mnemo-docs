@@ -92,13 +92,15 @@ verifier, which has no HTTP service to call.
 | `API_KEY 'k-no-auth'` without `AUTH API_KEY` | no credential header |
 | `AUTH API_KEY API_KEY 'SECRET orders_api_key'` after `DROP SECRET` | `X-API-Key: SECRET orders_api_key` |
 
-### Only the REST connector resolves secrets {#types}
+### Which properties resolve secrets {#types}
 
-References are resolved by the [REST connector](/docs/data-integration/connectors/rest-connector) for `API_KEY` and
-`TOKEN` only. You can write `PASSWORD 'SECRET db_password'` on a
-[PostgreSQL connector](/docs/data-integration/connectors/postgres-connector), or a reference in an
-[S3 connector](/docs/data-integration/connectors/s3-connector)'s keys, and it is stored as text. Nothing resolves it,
-because those types do not connect.
+| Connector | Properties |
+|---|---|
+| [REST](/docs/data-integration/connectors/rest-connector) | `API_KEY`, `TOKEN`, `PASSWORD`, `USERNAME` and the values in `HEADERS` |
+| [PostgreSQL](/docs/data-integration/connectors/postgres-connector) | `USER`, `PASSWORD` |
+| [S3](/docs/data-integration/connectors/s3-connector) | `ACCESS_KEY`, `SECRET_KEY` |
+
+The value is either `SECRET <name>` or the bare name of a stored secret.
 
 ## Where credentials are visible {#visibility}
 

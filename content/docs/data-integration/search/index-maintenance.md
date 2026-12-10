@@ -115,29 +115,13 @@ doc_id  score  content  rank
 
 ## Where the table is looked up {#current-database}
 
-The index stores only the table's bare name. At search time the server looks the table up in the **current database**.
-Searching from a database where that name does not exist cannot rebuild the index, so the server answers from the
-contents it already holds, which can be out of date, and says nothing. The same happens when the table has been
-dropped and not recreated.
+The index stores its table with the database it was in when the index was created, so a search works whichever
+database is current:
 
 ```sql
 CREATE DATABASE docs_search_other;
 USE docs_search_other;
 INSERT INTO docs_search_sync.notes VALUES (10, 'zeta beta');
-SEARCH notes_idx FOR 'zeta';
-```
-
-```result
-doc_id  score  content  rank
-------  -----  -------  ----
-(0 rows)
-```
-
-The row was inserted, but no rows are found: the index was built when `notes` was empty, and from this database the
-table `notes` cannot be found, so no rebuild happens. After `USE docs_search_sync` the same search finds it:
-
-```sql
-USE docs_search_sync;
 SEARCH notes_idx FOR 'zeta';
 ```
 
@@ -148,10 +132,20 @@ doc_id  score                content    rank
 (1 row)
 ```
 
-:::warning[Search from the database that holds the table]
-A `SEARCH` run with another database current returns the index's last-built contents, or nothing if it was never built.
-It does not report an error. Run `USE <database>` first.
-:::
+If the table is dropped, a search cannot rebuild the index and answers from the contents it already holds, without an
+error:
+
+```sql
+DROP TABLE docs_search_sync.notes;
+SEARCH notes_idx FOR 'zeta';
+```
+
+```result
+doc_id  score                content    rank
+------  -------------------  ---------  ----
+1       0.28768207245178085  zeta beta  1
+(1 row)
+```
 
 ## Listing and describing {#show}
 
@@ -208,7 +202,7 @@ table, so the results match the table as it is then.
 
 ## Limits and failure modes {#limits}
 
-- Table and column names are not validated when the index is created; a wrong name returns empty results (see
+- A wrong column name is not rejected and returns empty results (see
   [`CREATE SEARCH_INDEX`](/docs/data-integration/search/create-search-index#unchecked)).
 - The tokenizer splits on every non-ASCII-alphanumeric byte and does no stemming (see
   [tokenization](/docs/data-integration/search/search-statement#tokenization)).

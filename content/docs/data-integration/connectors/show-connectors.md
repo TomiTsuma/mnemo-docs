@@ -68,9 +68,8 @@ One row per connector and capability: `name` and `capability`. The capabilities 
 | `POSTGRES` | `READ`, `WRITE`, `SCHEMA_DISCOVERY`, `CDC` |
 | `S3` | `READ`, `WRITE` |
 
-The list says what the type is meant to do, not what is implemented: see the
-[PostgreSQL](/docs/data-integration/connectors/postgres-connector) and [S3](/docs/data-integration/connectors/s3-connector)
-pages. `EXPORT` checks for `WRITE` before doing anything, but every type has it.
+`CDC` is listed for PostgreSQL but change data capture is not implemented. `EXPORT` checks for `WRITE`, which every
+type has.
 
 ```sql
 SHOW CONNECTOR CAPABILITIES crm;
@@ -122,17 +121,18 @@ warehouse  ACTIVE  false         0
 (3 rows)
 ```
 
-After a test:
+After a test (the address below is not a URL, so the test fails the same way every time):
 
 ```sql
-TEST CONNECTOR lake;
-SHOW CONNECTOR STATUS lake;
+CREATE CONNECTOR malformed TYPE REST BASE_URL 'crm.example.com';
+TEST CONNECTOR malformed;
+SHOW CONNECTOR STATUS malformed;
 ```
 
 ```result
-name  status  last_test_ok  last_test_latency_ms  last_test_message
-----  ------  ------------  --------------------  -----------------------------------------------
-lake  ACTIVE  true          0                     S3 connector configuration valid (catalog only)
+name       status    last_test_ok  last_test_latency_ms  last_test_message
+---------  --------  ------------  --------------------  ---------------------------
+malformed  DEGRADED  false         0                     REST connector: invalid URL
 (1 row)
 ```
 
@@ -172,9 +172,9 @@ SHOW CONNECTOR METRICS crm;
 ```
 
 ```result
-name  operations  reads  writes  rows_read  rows_written  tests  discoveries  failures  avg_latency_ms  last_latency_ms  last_error  last_used_at
-----  ----------  -----  ------  ---------  ------------  -----  -----------  --------  --------------  ---------------  ----------  ------------
-crm   0           0      0       0          0             0      0            0         0               0
+name  operations  reads  writes  rows_read  rows_written  tests  discoveries  failures  auth_failures  rate_limits  server_errors  network_errors  avg_latency_ms  last_latency_ms  last_error  last_used_at
+----  ----------  -----  ------  ---------  ------------  -----  -----------  --------  -------------  -----------  -------------  --------------  --------------  ---------------  ----------  ------------
+crm   0           0      0       0          0             0      0            0         0              0            0              0               0               0
 (1 row)
 ```
 

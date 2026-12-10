@@ -7,6 +7,10 @@ doc_type: reference
 
 The cron expression has five fields. The webhook token is not shown again.
 
+A webhook is called with `POST /webhooks/<pipeline>/<trigger>`. The request body (at most 64 KiB) is available to
+the run as [`{{ trigger.payload }}`](/docs/data-integration/pipelines/task#run-context). A call that arrives while
+the pipeline is already running is dropped.
+
 ## Syntax {#syntax}
 
 ```syntax

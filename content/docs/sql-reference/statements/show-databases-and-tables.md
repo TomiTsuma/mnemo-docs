@@ -12,10 +12,10 @@ doc_type: reference
 
 ```syntax
 SHOW DATABASES
-SHOW TABLES
+SHOW TABLES [{FROM | IN} <database>]
 ```
 
-Neither statement takes a clause. There is no `LIKE`, `FROM <database>`, `IN <database>` or `WHERE`:
+There is no `LIKE` or `WHERE`:
 
 | Statement | Result column | One row per |
 |---|---|---|
@@ -114,12 +114,26 @@ Neither statement fails on a missing database. Extra clauses are syntax errors:
 SHOW TABLES LIKE 'cust%';
 ```
 
-```sql error="unexpected token 'FROM'"
-SHOW TABLES FROM docs_catalog;
+`SHOW TABLES FROM <database>` (or `IN`) lists another database's tables without switching to it:
+
+```sql
+CREATE DATABASE docs_other;
+CREATE TABLE docs_other.events (id Int64);
+SHOW TABLES FROM docs_other;
 ```
 
-To look at the tables of another database, run `USE` first. To see the columns of a table use
-[`DESCRIBE`](/docs/sql-reference/statements/describe-table).
+```result
+name
+------
+events
+(1 row)
+```
+
+```sql error="Unknown database"
+SHOW TABLES FROM no_such_database;
+```
+
+To see the columns of a table use [`DESCRIBE`](/docs/sql-reference/statements/describe-table).
 
 ## See also {#see-also}
 

@@ -31,7 +31,7 @@ CREATE SEARCH_INDEX [IF NOT EXISTS] <index_name>
 |---|---|---|---|
 | `IF NOT EXISTS` | optional | off | Do nothing when an index of that name exists. Without it, a duplicate name is an exception. |
 | `<index_name>` | required | | The name used by `SEARCH`. Index names are global: they are not scoped to a database. |
-| `ON <table> (<column>)` | required for a table | | The table and the text column to index. Use an unqualified table name. |
+| `ON <table> (<column>)` | required for a table | | The table and the text column to index. The table may be written `database.table`; a bare name means the current database. A missing table or database is refused. |
 | `ON <document_collection>` | | | A collection created with `CREATE DOCUMENT_COLLECTION`, filled through the HTTP API. See [Document collections](#collections). |
 | `TYPE <type>` | optional | `BM25` | A label. `BM25`, `FULLTEXT` and `HYBRID` are the names the product uses, but any word is accepted, stored and shown, and none changes how the index ranks. |
 | `PROPERTIES (k1 = ..., b = ...)` | optional | `k1 = 1.2`, `b = 0.75` | The BM25 parameters. Values may be quoted (`'1.5'`) or bare (`1.5`). |
@@ -116,11 +116,14 @@ This returns the `name`, `kind`, `type`, `parent`, `target` and `created_at` of 
 `SEARCH` (and again whenever the table changes; see [Index maintenance](/docs/data-integration/search/index-maintenance)).
 For that reason creation is fast whatever the size of the table.
 
-### Nothing is checked at creation {#unchecked}
+### What is checked at creation {#unchecked}
 
-The server does not look for the table or the column when it creates the index. An index on a table or a column
-that does not exist is created, and a `SEARCH` on it returns no rows and no error. Check the names with `SHOW SEARCH_INDEXES`
-if a search returns nothing unexpectedly.
+The table and its database must exist. The **column is not checked**: an index on a column that does not exist is
+created, and a `SEARCH` on it returns no rows and no error.
+
+```sql error="Unknown table"
+CREATE SEARCH_INDEX missing_idx ON no_such_table(body);
+```
 
 ### What can be indexed {#columns}
 
@@ -131,8 +134,7 @@ they are at search time; see the [tokenization rules](/docs/data-integration/sea
 
 An index name is global to the server, not to a database: the same name in two databases is a duplicate.
 `SHOW SEARCH_INDEXES` lists the indexes of all databases.
-The table is looked up by its bare name in the **current database at search time**, not in the database that was current
-when the index was created. Search from the database that holds the table (see
+The index remembers the database of its table, so a search works whichever database is current (see
 [Index maintenance](/docs/data-integration/search/index-maintenance#current-database)).
 
 ### Document collections {#collections}

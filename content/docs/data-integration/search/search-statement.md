@@ -166,13 +166,18 @@ Both the indexed text and the query go through the same tokenizer:
 
 ## MATCH ... AGAINST {#match-against}
 
-`MATCH(<column>) AGAINST('<text>')` is an expression for `SELECT`. It scores one row's text against the query,
-with no search index: the text is tokenized as above and every query word that occurs in the row adds
-`1 + ln(1 + tf)`, where `tf` is how often the word occurs in the row. A row with no query word scores `0`. This score is
-a simple per-row measure, not BM25: it does not look at the other rows.
+```syntax
+MATCH(<column> [, <column> ...]) AGAINST('<text>')
+```
 
-In `WHERE`, the expression keeps the rows with a score above zero, that is, the rows that contain at least one of the
-words. A prefix such as `alp` is not a word, and an empty query matches nothing.
+An expression for `SELECT` that ranks rows with BM25, with no search index to create. It uses the same formula and
+defaults as a search index, so the two give the same score for the same text.
+
+- The statistics (number of rows, average length, how many rows hold each word) come from **all rows of the table**,
+  before any `WHERE`. The score of a row is therefore the same in `WHERE`, the select list and `ORDER BY`.
+- Several columns are joined with a space into one text per row.
+- A row with none of the query words scores `0`, so in `WHERE` it keeps the rows that contain at least one word.
+- The column is read once per statement. For repeated searches over a large table, create a search index.
 
 ```sql
 SELECT id FROM docs WHERE MATCH(txt) AGAINST('gamma delta') ORDER BY id;
@@ -196,9 +201,9 @@ SELECT id, MATCH(txt) AGAINST('alpha') AS relevance FROM docs ORDER BY id;
 ```result
 id  relevance
 --  ------------------
-1   1.6931471805599454
+1   0.7549127709068711
 2   0
-3   2.386294361119891
+3   0.9651416438176454
 4   0
 (4 rows)
 ```
@@ -209,7 +214,8 @@ id  relevance
   [Index maintenance](/docs/data-integration/search/index-maintenance).
 - All documents that contain a query word are scored and sorted before `LIMIT` cuts the list, so the cost grows with
   the number of matching documents, not with `n`.
-- No limit on the number of indexed rows was found: a table of 100,500 rows was fully indexed and searchable.
+- `doc_id` of an index over a table is the row's position, not a column. To get rows with their scores, use
+  `MATCH ... AGAINST`.
 - The HTTP search endpoints, `GET /v1/search` and `POST /v1/search/query`, return the matching documents as JSON; see
   the [HTTP API](/docs/interfaces/http-api).
 

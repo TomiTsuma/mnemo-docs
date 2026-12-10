@@ -2,11 +2,13 @@
 title: "Date and time functions"
 sidebar_label: "Date and time"
 sidebar_position: 50
-description: "YEAR, MONTH, DAY and QUARTER: the only date functions, the arguments they accept, the supported range, and the long list of date functions that do not exist."
+description: "Date and time functions: current time, parsing, parts, truncation to a month and differences."
 doc_type: reference
 ---
 
-Mnemosyne has **four** date functions: `year`, `month`, `day` and `quarter`. They extract one part of a `Date` or `DateTime`. There is no `now()`, no `date_trunc`, no `date_add`, no `extract(... FROM ...)`, no `hour`; the [unsupported list](/docs/sql-reference/functions) names every date function that was tried.
+`year`, `month`, `day` and `quarter` extract a part of a `Date` or `DateTime`. The functions in
+[working with date text](#date-text) parse, truncate and compare dates written as ISO text. There is no `date_add` and
+no time zone conversion.
 
 ## How dates are stored and calculated
 
@@ -220,9 +222,41 @@ id  year_month
 
 `ORDER BY` accepts only a column or an alias, so `ORDER BY year(day)` fails to parse; select the value under an alias and sort by the alias.
 
-## Working with dates without more functions
+## Working with date text {#date-text}
 
-Because there is no `date_add` or `date_diff`, date arithmetic uses the stored integers. These behaviours are verified, and are surprising enough to matter:
+These take ISO text (`YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`, UTC) or a `Date`/`DateTime` column, and return ISO text.
+
+| Function | Result |
+|---|---|
+| `now`, `today` | The current UTC time or date |
+| `toDate(x)`, `toDateTime(x)` | `x` as a date or date and time; invalid input is an error |
+| `toDateOrNull(x)`, `toDateTimeOrNull(x)` | The same, with `NULL` for invalid input |
+| `parseDateTime(text, format)` | Reads `%Y %m %d %H %M %S` and literal characters |
+| `toStartOfMonth(d)` | The first day of the month |
+| `toYear(d)`, `toMonth(d)`, `toDayOfMonth(d)`, `toQuarter(d)` | The part, as an integer |
+| `dateDiff(unit, from, to)` | Boundaries crossed: `second`, `minute`, `hour`, `day`, `week`, `month`, `quarter`, `year` |
+
+```sql
+SELECT toDate('2026-03-15T10:20:30Z') AS d, toStartOfMonth('2026-03-15') AS month_start,
+       dateDiff('day', '2026-03-01', '2026-03-15') AS days,
+       parseDateTime('15/03/2026 07:05', '%d/%m/%Y %H:%M') AS parsed,
+       toDateOrNull('2026-02-29') AS not_a_date;
+```
+
+```result
+d           month_start  days  parsed               not_a_date
+----------  -----------  ----  -------------------  ----------
+2026-03-15  2026-03-01   14    2026-03-15 07:05:00  NULL
+(1 row)
+```
+
+```sql error
+SELECT toDate('2026-02-29') AS d;
+```
+
+## Date arithmetic on stored values
+
+Arithmetic on `Date` and `DateTime` columns uses the stored integers. These behaviours are verified, and are surprising enough to matter:
 
 - `Date + integer` and `Date - Date` do arithmetic on the day count and return a **plain integer**, not a date: `day + 1` is `19861`, not `2024-05-18`.
 - `DateTime - DateTime` is a difference in seconds.
