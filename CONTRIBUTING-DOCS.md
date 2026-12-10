@@ -160,5 +160,5 @@ Windows note: run shell commands from Git Bash; do not use `rm -rf` (it is block
 
 ## 8. Verification versions
 
-The docs are verified against one image: `ttsu/mnemo:0.1.0-rc2` (`src/docs/version.js`). When the image changes,
+The docs are verified against one image: `ttsu/mnemo:0.1.0-rc3` (`src/docs/version.js`). When the image changes,
 re-run `python3.11 scripts/verify_docs.py` for the whole site and fix what moved.

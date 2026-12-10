@@ -6,4 +6,5 @@ description: "What changed, release by release."
 doc_type: overview
 ---
 
+- [0.1.0-rc3](./0-1-0-rc3.md)
 - [0.1.0-rc2](./0-1-0-rc2.md)

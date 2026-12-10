@@ -13,7 +13,7 @@ export MNEMO_ADMIN_PASSWORD='choose-a-strong-password'
 docker run -d --name mnemosyne -p 1143:1143 \
   -e MNEMO_ADMIN_PASSWORD \
   -v mnemo_data:/app/data -v mnemo_catalog:/app/mnemo_catalog -v mnemo_models:/app/mnemo_models \
-  ttsu/mnemo:0.1.0-rc2
+  ttsu/mnemo:0.1.0-rc3
 curl http://localhost:1143/ping
 ```
 

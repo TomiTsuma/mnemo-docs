@@ -19,7 +19,7 @@ it needs the Mnemosyne repository next to this one (or MNEMOSYNE_REPO).
 
   python3.11 scripts/verify_docs.py                          every page, 4 containers at a time
   python3.11 scripts/verify_docs.py content/docs/concepts    one directory or file
-  python3.11 scripts/verify_docs.py -j 8 --image ttsu/mnemo:0.1.0-rc2
+  python3.11 scripts/verify_docs.py -j 8 --image ttsu/mnemo:0.1.0-rc3
   python3.11 scripts/verify_docs.py --url http://127.0.0.1:11800 page.md   use a running server (no isolation)
   python3.11 scripts/verify_docs.py --update-results page.md             fill/refresh ```result blocks
 """
@@ -42,7 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content" / "docs"
-DEFAULT_IMAGE = "ttsu/mnemo:0.1.0-rc2"
+DEFAULT_IMAGE = "ttsu/mnemo:0.1.0-rc3"
 MAX_RESULT_ROWS = 20
 
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})\s*([\w+-]*)\s*(.*?)\s*$")
