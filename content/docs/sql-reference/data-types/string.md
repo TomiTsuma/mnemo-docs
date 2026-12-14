@@ -41,7 +41,7 @@ quote. A backslash is an ordinary character: `'back\slash'` is ten characters. A
 any Unicode text. An unterminated literal is not an error; it runs to the end of the statement. See
 [Literals](/docs/sql-reference/syntax/lexical-rules#lexical) for the full lexical rules.
 
-Double quotes and backticks do not quote strings (or anything else) in MnemoSQL.
+Double quotes and backticks do not quote strings. They quote identifiers: column names and aliases (see [aliases](/docs/sql-reference/statements/select/select-list#aliases)).
 
 ### Length and encoding
 

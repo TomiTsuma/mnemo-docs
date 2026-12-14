@@ -129,11 +129,11 @@ id  thirty_days_later_as_number  an_hour_on_as_number
 
 ### Where the number shows through
 
-A selected column of type `Date` or `DateTime` prints as text. Three other places return the underlying integer:
+A selected column of type `Date` or `DateTime` prints as text, and so do `min` and `max` of one, a date column used as a
+`GROUP BY` key, and a date column carried through a subquery or a `UNION`. Two places still return the underlying integer:
 
-- `min` and `max` of a date column,
-- a date column used as a `GROUP BY` key,
-- `CAST(x AS Date)` and `CAST(x AS DateTime)`, which return the number unchanged (they only validate text).
+- `CAST(x AS Date)` and `CAST(x AS DateTime)`, which return the number unchanged (they only validate text),
+- the result of `if`, `CASE` and `coalesce` over date columns.
 
 `CAST(day AS String)` converts back to the text form, and `SELECT DISTINCT` keeps the text form.
 
@@ -142,9 +142,9 @@ SELECT min(day) AS first_day, max(happened) AS last_moment FROM events;
 ```
 
 ```result
-first_day  last_moment
----------  ------------
--719162    253402300799
+first_day   last_moment
+----------  -------------------
+0001-01-01  9999-12-31 23:59:59
 (1 row)
 ```
 
