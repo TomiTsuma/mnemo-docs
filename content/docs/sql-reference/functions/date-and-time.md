@@ -129,7 +129,7 @@ The argument is inspected **before it is evaluated**, because a `Date` and a `Da
 1. **A column** that is declared `Date` or `DateTime` in a table, optionally qualified (`events.day`, `e.day`).
 2. **`CAST(expr AS Date)` or `CAST(expr AS DateTime)`.**
 
-Anything else raises `<name> needs a Date or DateTime column argument` (the name is printed as you typed it). That includes a plain string, an integer, an arithmetic expression such as `day + 1`, a function result such as `coalesce(day, day)` or `max(day)`, and a column of a derived table (a subquery in `FROM`), because the subquery's output no longer carries the declared type. Wrapping the derived column in `CAST(q.day AS Date)` works.
+Anything else raises `<name> needs a Date or DateTime column argument` (the name is printed as you typed it). That includes a plain string, an integer, an arithmetic expression such as `day + 1` and a function result such as `coalesce(day, day)`, because the result no longer carries the declared type. A column that a derived table (a subquery in `FROM`) passes through keeps its type and is accepted.
 
 ```sql
 SELECT year(CAST('2024-05-17' AS Date)) AS from_cast_date,
@@ -151,10 +151,6 @@ SELECT year('2024-05-17') AS r;
 
 ```sql error="year needs a Date or DateTime column argument"
 SELECT year(day + 1) AS r FROM events;
-```
-
-```sql error="year needs a Date or DateTime column argument"
-SELECT year(day) FROM (SELECT day FROM events) q;
 ```
 
 ```sql error="year expects 1 argument"
@@ -260,7 +256,7 @@ Arithmetic on `Date` and `DateTime` columns uses the stored integers. These beha
 
 - `Date + integer` and `Date - Date` do arithmetic on the day count and return a **plain integer**, not a date: `day + 1` is `19861`, not `2024-05-18`.
 - `DateTime - DateTime` is a difference in seconds.
-- `min` and `max` of a `Date` or `DateTime` column return the stored integer (days or seconds) rather than the formatted date.
+- `min` and `max` of a `Date` or `DateTime` column return the formatted date or timestamp.
 - Comparing a `Date` column with a string literal works and uses the date: `day > '2024-01-01'`.
 - `CAST(col AS String)` formats a `Date` or `DateTime` **column** as ISO text. `CAST('2024-05-17' AS Date)` as a literal returns the day number `19860` in the result set, not the text.
 
@@ -279,13 +275,13 @@ next_day_number  days_since_new_year  seconds_since_midnight  is_this_year  iso_
 ```
 
 ```sql
-SELECT max(day) AS latest_day_number, min(at) AS earliest_second FROM events;
+SELECT max(day) AS latest_day, min(at) AS earliest_moment FROM events;
 ```
 
 ```result
-latest_day_number  earliest_second
------------------  ---------------
-2932896            -62135596800
+latest_day  earliest_moment
+----------  -------------------
+9999-12-31  0001-01-01 00:00:00
 (1 row)
 ```
 

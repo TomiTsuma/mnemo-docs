@@ -181,17 +181,11 @@ c.id  c.name  c.segment   c.country  o.id  o.customer_id  o.amount  o.qty  o.sta
 ### Aliases {#aliases}
 
 - An alias can be a word that is also a keyword when `AS` is written (`SELECT id AS group`).
-- A quoted alias (`AS "my id"`) is a syntax error. Use a plain word.
+- An alias can be quoted with double quotes or backticks (`AS "my id"`), which allows spaces and other characters. The same quoting works for column names and in `ORDER BY`, but not for table or database names.
 - The alias is visible to `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` and to later items of the same select list.
 - Aliases are not checked for duplicates: `SELECT id a, name a` returns two columns named `a`.
 
 ## Errors {#errors}
-
-A quoted alias is rejected:
-
-```sql error="expected alias name after AS"
-SELECT id AS "my id" FROM customers;
-```
 
 `SELECT ALL` is not accepted, only `SELECT DISTINCT` (see [DISTINCT](/docs/sql-reference/statements/select/distinct)):
 
