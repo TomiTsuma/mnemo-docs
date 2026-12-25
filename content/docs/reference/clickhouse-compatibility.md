@@ -9,7 +9,7 @@ doc_type: reference
 
 Mnemosyne can serve as the warehouse behind tools written for ClickHouse's HTTP interface. This page lists what is accepted and where behaviour differs. It is not a claim of full ClickHouse compatibility.
 
-The features marked **0.1.0-rc6** are not in earlier images. Their `sql` examples were verified against the `0.1.0-rc6` image.
+The features marked **0.1.0-rc6** or **0.1.0-rc7** are not in earlier images. Their `sql` examples were verified against the `0.1.0-rc7` image.
 
 ## NULL values {#null-values}
 
@@ -37,7 +37,32 @@ INSERT INTO posts VALUES (1, ['a', 'b']);
 SELECT id, arrayJoin(tags) FROM posts;
 ```
 
-There is no `ARRAY JOIN` clause; use `arrayJoin` in the select list.
+`FROM t ARRAY JOIN arr [AS x]` is accepted and means the same as `arrayJoin(arr) AS x` in the select list, so `x` (or `arr`, without an alias) must also appear in the select list as a plain column. A row whose array is empty disappears. `LEFT ARRAY JOIN` and several arrays in one clause are refused. **0.1.0-rc7.**
+
+```sql
+SELECT id, tag FROM posts ARRAY JOIN tags AS tag ORDER BY tag;
+```
+
+## JSON columns {#json-columns}
+
+A column of type `JSON` is stored as `String`: the document is kept as text and read with `JSONExtractString`, `JSONExtractInt`, `JSONHas` and the other `JSON*` functions. Sub-column paths (`col.path`) and `JSON(...)` parameters are not supported, and the text is not checked when it is inserted. **0.1.0-rc7.**
+
+```sql
+CREATE TABLE docs (id Int64, doc JSON) ENGINE = Part;
+INSERT INTO docs VALUES (1, '{"a": 7, "b": "x"}');
+SELECT JSONExtractInt(doc, 'a'), JSONHas(doc, 'b') FROM docs;
+```
+
+## Dictionaries and hashes {#dictionaries-and-hashes}
+
+`dictGet('db.dict', 'attr', key)`, `dictGetOrDefault('db.dict', 'attr', key, default)` and `dictHas('db.dict', key)` read a table of the `Dictionary` engine, whose first column is the key. A key that is missing is an error for `dictGet`. `sipHash64(text)` is SipHash-2-4 with a zero key, as ClickHouse's one-argument form. `cityHash64` is not supported. **0.1.0-rc7.**
+
+```sql
+CREATE TABLE countries (code String, name String) ENGINE = Dictionary;
+INSERT INTO countries VALUES ('KE', 'Kenya');
+SELECT dictGet('countries', 'name', 'KE'), dictGetOrDefault('countries', 'name', 'ZZ', 'unknown'), dictHas('countries', 'KE');
+SELECT sipHash64('abc');
+```
 
 ## Keyed tables {#keyed-tables}
 
@@ -66,7 +91,6 @@ curl -u admin:$PASSWORD --data-binary $'INSERT INTO events FORMAT JSONEachRow\n{
 ## Not supported {#not-supported}
 
 - `Parquet` and other binary input formats.
-- `dictGet*`, `cityHash64`, `sipHash64`.
-- `information_schema.columns` and `information_schema.tables`.
+- `cityHash64`.
 - The ClickHouse native TCP protocol; only HTTP.
 - Merging engines that actually merge in the background (`SummingMergeTree`, `AggregatingMergeTree`, `CollapsingMergeTree`).
