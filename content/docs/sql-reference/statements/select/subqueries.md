@@ -24,7 +24,7 @@ JOIN (<select>) [AS] <alias> ON <cond>
 | Scalar | Select list, `WHERE`, `HAVING`, `ON`, operands | One value: the first column of the first row. |
 | `IN` | `WHERE`, `HAVING`, `ON` | True when the value equals a value of the first column. |
 | `EXISTS` | `WHERE`, select list | True when the subquery returns a row. See [EXISTS](/docs/sql-reference/statements/select/exists-and-semi-joins). |
-| Derived table | `FROM`, `JOIN` | A table. An alias is required. |
+| Derived table | `FROM`, `JOIN` | A table. The alias is optional. |
 
 A subquery is **correlated** when it reads a column of the outer query. It is then evaluated for each outer row.
 An uncorrelated subquery gives the same answer for every row and is evaluated once.
@@ -217,15 +217,11 @@ rows_kept
 
 ### Derived tables {#derived}
 
-A derived table is read in full before the outer query uses it. It needs an alias, and its columns are then named
+A derived table is read in full before the outer query uses it. An alias is optional; with one, its columns are named
 `alias.column` for `SELECT *`. A derived table can hold `GROUP BY`, `LIMIT`, window functions and set operations. See
 [FROM](/docs/sql-reference/statements/select/from).
 
 ## Errors {#errors}
-
-```sql error="expected an alias after a derived table"
-SELECT n FROM (SELECT count(*) AS n FROM orders);
-```
 
 ```sql error="Unknown column: nope"
 SELECT name FROM customers WHERE id IN (SELECT nope FROM orders);

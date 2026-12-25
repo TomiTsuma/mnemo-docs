@@ -26,7 +26,7 @@ FROM <source> [JOIN ...]
 |---|---|
 | `<table>` | A table of the current database, or `<database>.<table>` of any database. |
 | `<view>` | A view is expanded and read like a table. See [Views](/docs/sql-reference/views). |
-| `(<select>) <alias>` | A derived table. The alias is required. |
+| `(<select>) <alias>` | A derived table. The alias is optional; add one to qualify its columns. |
 | `<cte_name>` | A name defined by [`WITH`](/docs/sql-reference/statements/select/with). |
 | `AS OF ...` | Reads an older version of a table. See [Time travel](/docs/sql-reference/statements/select/time-travel). |
 | `CONNECTOR`, stream | See [Reading connectors and streams](/docs/sql-reference/statements/select/connectors-and-streams). |
@@ -78,7 +78,7 @@ Di
 (1 row)
 ```
 
-A derived table is a subquery in `FROM`. It must have an alias:
+A derived table is a subquery in `FROM`. An alias is optional but needed to qualify its columns (`alias.column`):
 
 ```sql
 SELECT t.segment, t.n FROM (SELECT segment, count(*) AS n FROM customers GROUP BY segment) AS t WHERE t.n > 1 ORDER BY t.segment;
@@ -134,10 +134,21 @@ SELECT * FROM nope;
 SELECT * FROM other_db.customers;
 ```
 
-A derived table without an alias:
+A derived table without an alias is accepted; its columns are then referred to by their bare names:
 
-```sql error="expected an alias after a derived table"
-SELECT id FROM (SELECT id FROM customers);
+```sql
+SELECT id FROM (SELECT id FROM customers) ORDER BY id;
+```
+
+```result
+id
+--
+1
+2
+3
+4
+5
+(5 rows)
 ```
 
 A comma between tables:
