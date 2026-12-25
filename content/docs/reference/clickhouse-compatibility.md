@@ -9,7 +9,7 @@ doc_type: reference
 
 Mnemosyne can serve as the warehouse behind tools written for ClickHouse's HTTP interface. This page lists what is accepted and where behaviour differs. It is not a claim of full ClickHouse compatibility.
 
-The features marked **0.1.0-rc6** or **0.1.0-rc7** are not in earlier images. Their `sql` examples were verified against the `0.1.0-rc7` image.
+The features marked **0.1.0-rc6** or **0.1.0-rc7** are not in earlier images. Their `sql` examples were verified against the `0.1.0-rc8` image.
 
 ## NULL values {#null-values}
 
