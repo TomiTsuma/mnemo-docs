@@ -11,7 +11,7 @@ doc_type: reference
 ```syntax
 INSERT INTO <table> [(<column>, ...)] VALUES (<value>, ...) [, ...]
 INSERT INTO <table> [(<column>, ...)] SELECT ...
-    [ON CONFLICT (<key> [, ...]) {DO NOTHING | DO UPDATE}]
+    [ON CONFLICT (<key> [, ...]) {DO NOTHING | DO UPDATE [SET <column> = {EXCLUDED.<column> | <literal>} [, ...]]}]
 ```
 
 ```sql
@@ -66,10 +66,26 @@ sku  qty
 (3 rows)
 ```
 
+`SET` keeps the other columns of the existing row:
+
+```sql
+CREATE TABLE stock2 (sku Int64, qty Int64, note String);
+INSERT INTO stock2 VALUES (1, 5, 'old');
+INSERT INTO stock2 VALUES (1, 50, 'new') ON CONFLICT (sku) DO UPDATE SET qty = EXCLUDED.qty;
+SELECT sku, qty, note FROM stock2;
+```
+
+```result
+sku  qty  note
+---  ---  ----
+1    50   old
+(1 row)
+```
+
 - Rows of one load with the same key count once: the first for `DO NOTHING`, the last for `DO UPDATE`.
 - `NULL` keys are equal to each other.
 - The table has no declared unique key: a plain `INSERT` still adds duplicates.
-- `DO UPDATE SET ...` is not supported; every non-key column is replaced.
+- Without `SET`, `DO UPDATE` replaces every non-key column. With `SET column = EXCLUDED.other` or `SET column = <literal>`, only the named columns of the existing row change (`EXCLUDED` is the row you tried to insert). A key column cannot be set, and an expression such as `qty = qty + 1` is refused. Available from **0.1.0-rc7**.
 - `DO UPDATE` on existing keys rewrites the table and is **not crash-safe**. `DO NOTHING` only appends.
 
 ## UPDATE {#update}
