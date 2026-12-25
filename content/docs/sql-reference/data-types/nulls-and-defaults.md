@@ -2,77 +2,77 @@
 title: "NULL and default values"
 sidebar_label: "NULL and defaults"
 sidebar_position: 6
-description: "Columns cannot be NULL and cannot declare a DEFAULT. How NULL still appears in results, and what a column holds when an INSERT omits it."
+description: "Nullable columns, why other columns refuse NULL, the absence of NOT NULL and DEFAULT clauses, and what a column holds when an INSERT omits it."
 doc_type: reference
 ---
 
-Mnemosyne has **no `Nullable` type**. A column always holds a value of its declared type, and `CREATE TABLE` has no
-`NULL`, `NOT NULL` or `DEFAULT` clause. NULL still exists as a value of *expressions*: the literal `NULL`, the unmatched
-side of an outer join, the aggregate of no rows, `nullif`, and a few more. This page lists where it can and cannot
-appear.
+A column holds NULL only if it is declared `Nullable(T)`. Every other column always holds a value of its type and
+refuses `NULL`. `CREATE TABLE` has no `NOT NULL` or `DEFAULT` clause. NULL also exists as a value of *expressions*: the
+literal `NULL`, the unmatched side of an outer join, the aggregate of no rows, `nullif`, and a few more. This page lists
+where it can and cannot appear.
 
-## No Nullable type, no column constraints
+## Nullable columns {#nullable-columns}
+
+`Nullable(T)` wraps any scalar type. Internally the column is stored as its values plus a hidden mask of which rows are
+NULL, so a `Nullable` column costs one extra byte per row.
 
 ```sql
 CREATE DATABASE docs_null;
 USE docs_null;
-CREATE TABLE people (id Int32, nickname String);
+CREATE TABLE people (id Int32, nickname Nullable(String)) ENGINE = Part;
 DESCRIBE people;
 ```
 
 ```result
 name      type
---------  ------
+--------  ----------------
 id        Int32
-nickname  String
+nickname  Nullable(String)
 (2 rows)
 ```
 
-`Nullable(...)`, `NOT NULL`, `NULL` and `DEFAULT` after a column type are all parse errors:
-
-```sql error="in CREATE TABLE"
-CREATE TABLE nullable_try (id Nullable(Int32));
-```
+`NOT NULL` and `DEFAULT` after a column type are parse errors:
 
 ```sql error="column 'NOT' has no type"
 CREATE TABLE constrained (id Int32 NOT NULL);
 ```
 
-```sql error="column 'DEFAULT' has no type"
+```sql error="column DEFAULT expressions are not supported yet"
 CREATE TABLE defaulted (id Int32 DEFAULT 0);
 ```
 
-## Inserting NULL
+Limits of `Nullable`:
 
-`INSERT ... VALUES` converts each value to the column type, and `NULL` is not a value of any type:
+- `ALTER TABLE ... ADD COLUMN` and `MODIFY COLUMN` cannot add or change a `Nullable` column (existing rows would need a mask). Create the table with the column.
+- A `Nullable` column cannot be the key of a [keyed table](/docs/reference/clickhouse-compatibility#keyed-tables), an `ON CONFLICT` target or a dictionary key.
+- `ORDER BY` puts NULL first when ascending.
 
-| Column type | `INSERT ... VALUES (NULL)` |
-|---|---|
-| `Int8` to `UInt64` | `Invalid <type> value: 'NULL'` |
-| `Float32`, `Float64` | `Invalid Float64 value: 'NULL'` |
-| `Date`, `DateTime` | `Invalid Date value: NULL` |
-| `String`, `FixedString` | accepted, and stores the four-character text `NULL` |
+## Inserting NULL {#inserting-null}
 
-```sql error="Invalid Float64 value: 'NULL'"
+`INSERT ... VALUES` stores NULL in a `Nullable` column. In any other column it is an error that names the fix:
+
+```sql error="is not Nullable, so it cannot take NULL"
 CREATE TABLE measures (id Int32, reading Float64);
 INSERT INTO measures VALUES (1, NULL);
 ```
 
-The `String` case is a silent trap: the stored text prints as `NULL`, but it is an ordinary string. `IS NULL` is false,
-`= 'NULL'` is true, and `= NULL` is never true (it compares with NULL, which yields NULL).
+The keyword `NULL` is a NULL; the quoted string `'NULL'` is the four-character text. They are different values:
 
 ```sql
-INSERT INTO people VALUES (1, NULL), (2, 'Ana');
+INSERT INTO people VALUES (1, NULL), (2, 'Ana'), (3, 'NULL');
 SELECT id, nickname, nickname IS NULL AS is_null, nickname = 'NULL' AS is_the_text FROM people ORDER BY id;
 ```
 
 ```result
 id  nickname  is_null  is_the_text
 --  --------  -------  -----------
-1   NULL      0        1
+1   NULL      1        NULL
 2   Ana       0        0
-(2 rows)
+3   NULL      0        1
+(3 rows)
 ```
+
+`nickname = 'NULL'` is NULL for row 1: comparing with NULL yields NULL (the comparison column prints no match).
 
 ## Where NULL does appear
 
@@ -109,7 +109,7 @@ order_id  carrier  not_shipped  shown
 
 ## Default values
 
-The default of a type is its zero value:
+The default of a non-`Nullable` type is its zero value:
 
 | Type | Default |
 |---|---|
@@ -148,6 +148,21 @@ fails with `Block::add_column: column '<name>' size 0 does not match block row c
 CREATE TABLE broken (a Int32, b String);
 INSERT INTO broken (a) VALUES (1);
 SELECT * FROM broken;
+```
+
+On `Part`, a `Nullable` column that an `INSERT` omits is NULL, not the type's zero value:
+
+```sql
+CREATE TABLE partial (a Int32, b Nullable(String)) ENGINE = Part;
+INSERT INTO partial (a) VALUES (1);
+SELECT a, b, b IS NULL AS b_is_null FROM partial;
+```
+
+```result
+a  b     b_is_null
+-  ----  ---------
+1  NULL  1
+(1 row)
 ```
 
 An `INSERT` without a column list must supply exactly one value per column; otherwise it fails with

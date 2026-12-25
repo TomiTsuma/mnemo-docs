@@ -6,9 +6,9 @@ description: "The fourteen column types Mnemosyne supports, the four that are re
 doc_type: overview
 ---
 
-Every column has one of fourteen types. They are fixed-width integers, two floating-point types, a string type, and two
-date types. There is no `Nullable`, `Bool`, `Decimal`, `UUID` or `Array`, and a column cannot declare a default or a
-constraint.
+Every column has one of fifteen base types: fixed-width integers, two floating-point types, a string type, `UUID`, and two
+date types. Any of them can be wrapped in `Nullable(T)`, and `Array(T)` stores a list in a string column (release
+0.1.0-rc6 or later). There is no `Bool` or `Decimal`, and a column cannot declare a default or a constraint.
 
 ## The types
 
@@ -18,17 +18,18 @@ constraint.
 | `UInt8`, `UInt16`, `UInt32`, `UInt64` | 1, 2, 4, 8 bytes | 0 to 2^n - 1 | [Integers](/docs/sql-reference/data-types/integers) |
 | `Float32`, `Float64` | 4, 8 bytes | IEEE 754 single and double | [Floating point](/docs/sql-reference/data-types/floating-point) |
 | `String` | variable | UTF-8 text, any length | [String](/docs/sql-reference/data-types/string) |
+| `UUID` | 36 bytes of text | canonical text form | [Unsupported types](/docs/sql-reference/data-types/unsupported-types#supported-with-different-storage) |
 | `FixedString` | variable | a `String` with no width | [String](/docs/sql-reference/data-types/string#fixedstring) |
 | `Date` | 4 bytes | days, years 0001 to 9999 | [Date and DateTime](/docs/sql-reference/data-types/date-and-datetime) |
 | `DateTime` | 8 bytes | UTC seconds, years 0001 to 9999 | [Date and DateTime](/docs/sql-reference/data-types/date-and-datetime) |
 
-Not available: `Array`, `UUID`, `Bool`, `Decimal` (registered, raise an error) and every other name. See
+Not available: `Bool`, `Decimal`, `Tuple` (registered or refused, raise an error) and every other name. `Nullable` and `Array` are covered in [NULL and defaults](/docs/sql-reference/data-types/nulls-and-defaults) and [ClickHouse compatibility](/docs/reference/clickhouse-compatibility#arrays). See
 [Types that are not available](/docs/sql-reference/data-types/unsupported-types).
 
 ## Type names {#type-names}
 
-A type name is one word and is **case-sensitive**: `Int32` and `Float64` work, `int32` and `INT32` do not. A name takes no
-arguments, so `FixedString(10)`, `Decimal(10, 2)` and `Nullable(Int32)` are syntax errors. Standard SQL spellings such
+A type name is one word and is **case-sensitive**: `Int32` and `Float64` work, `int32` and `INT32` do not. Only `Nullable`, `Array`, `FixedString` (width ignored),
+`AggregateFunction` and `SimpleAggregateFunction` take arguments, so `Decimal(10, 2)` is a syntax error. Standard SQL spellings such
 as `INT`, `VARCHAR` and `DOUBLE` are not column types, though `CAST` understands them.
 
 ```sql

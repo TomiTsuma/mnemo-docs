@@ -79,24 +79,30 @@ a_lt_b  upper_first  same_case  as_text  empty_first
 A string and a number never compare equal, in either direction, and `<>` is false too: the comparison yields no match
 (see [Comparison](/docs/sql-reference/operators-and-expressions)).
 
-### NULL is not a string value
+### NULL and strings
 
-A `String` column cannot hold SQL NULL. `INSERT INTO t VALUES (NULL)` stores the four-character text `NULL`, which then
-prints as `NULL` but is a real string: `IS NULL` is false and `= 'NULL'` is true. See
+A plain `String` column cannot hold SQL NULL: inserting `NULL` is an error. Declare the column `Nullable(String)` to store
+NULL. The quoted text `'NULL'` is an ordinary string in either case. See
 [NULL and default values](/docs/sql-reference/data-types/nulls-and-defaults).
 
-```sql
+```sql error="is not Nullable, so it cannot take NULL"
 CREATE TABLE labels (id Int32, label String);
 INSERT INTO labels VALUES (1, NULL), (2, 'x');
-SELECT id, label, label IS NULL AS is_null, label = 'NULL' AS is_text FROM labels ORDER BY id;
+```
+
+```sql
+CREATE TABLE tags (id Int32, label Nullable(String));
+INSERT INTO tags VALUES (1, NULL), (2, 'x'), (3, 'NULL');
+SELECT id, label, label IS NULL AS is_null FROM tags ORDER BY id;
 ```
 
 ```result
-id  label  is_null  is_text
---  -----  -------  -------
-1   NULL   0        1
-2   x      0        0
-(2 rows)
+id  label  is_null
+--  -----  -------
+1   NULL   1
+2   x      0
+3   NULL   0
+(3 rows)
 ```
 
 ### Default value
@@ -105,25 +111,23 @@ The default of a `String` is the empty string.
 
 ### FixedString
 
-`FixedString` is registered in the type factory with a width of 0, and `DESCRIBE` shows it as `FixedString(0)`. It is
-**not** a fixed-width type: values of any length are stored unchanged, with no padding and no truncation. A width
-argument is rejected by the parser.
+`FixedString` is **not** a fixed-width type: it is a `String` under another name. Values of any length are stored
+unchanged, with no padding and no truncation. A width argument is accepted and ignored: `FixedString(8)` stores
+`'abcdefghijkl'` in full. `DESCRIBE` shows a column declared as bare `FixedString` as `FixedString(0)` and one declared with
+a width as `String`.
 
 ```sql
-CREATE TABLE codes (code FixedString);
-INSERT INTO codes VALUES ('a code much longer than any fixed width');
-DESCRIBE codes;
+CREATE TABLE codes (code FixedString(8));
+INSERT INTO codes VALUES ('abcdefghijkl'), ('ab');
+SELECT code, length(code) AS chars FROM codes ORDER BY chars;
 ```
 
 ```result
-name  type
-----  --------------
-code  FixedString(0)
-(1 row)
-```
-
-```sql error="column '(' has no type"
-CREATE TABLE sized (code FixedString(8));
+code          chars
+------------  -----
+ab            2
+abcdefghijkl  12
+(2 rows)
 ```
 
 ## See also
