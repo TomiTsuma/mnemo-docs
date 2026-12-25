@@ -11,8 +11,9 @@ FALLBACK=${FALLBACK:-azureuser@100.79.189.104}
 npm run build
 test -f dist/index.html
 
+# `site` is swapped as a directory, so the nginx container (a bind mount of the old directory) is restarted to see it.
 echo "==> primary"
-tar -cf - dist deploy/nginx.conf | ssh -o BatchMode=yes "$PRIMARY" 'wsl -d Ubuntu-24.04 -- bash -c "cd /opt/mnemo-docs && rm -rf site.new && mkdir site.new && tar -x -C site.new && rm -rf site.old && mv site site.old && mv site.new site"'
+tar -cf - dist deploy/nginx.conf | ssh -o BatchMode=yes "$PRIMARY" 'wsl -d Ubuntu-24.04 -- bash -c "cd /opt/mnemo-docs && rm -rf site.new && mkdir site.new && tar -x -C site.new && rm -rf site.old && mv site site.old && mv site.new site && docker compose restart mnemo-docs"'
 
 echo "==> fallback"
 B=/var/www/coreoutline
