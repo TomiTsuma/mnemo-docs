@@ -103,8 +103,8 @@ def docs_text() -> str:
 
 def mentioned(category: str, name: str, text: str, upper: str) -> bool:
     if category == "SHOW forms":
-        # The ShowType name is not always what is typed: SHOW PARTITIONS OF <asset>, SHOW <entity plural>.
-        spelled = {"ASSET_PARTITIONS": "PARTITIONS OF", "ENTITIES": "<ENTITY PLURAL>"}.get(name, name)
+        # The ShowType name is not always what is typed: SHOW PARTITIONS OF <asset>, SHOW PROJECTS (one of the entity plurals).
+        spelled = {"ASSET_PARTITIONS": "PARTITIONS OF", "ENTITIES": "PROJECTS"}.get(name, name)
         words = spelled.replace("_", r"[_ ]")
         return re.search(r"\bSHOW\s+" + words + r"\b", upper) is not None
     if category == "statements":
