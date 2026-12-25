@@ -74,7 +74,9 @@ The words after `SHOW` that the parser accepts:
 - `SHOW DATA_QUALITY_RULES`
 - `SHOW VISUALIZATIONS`
 - `SHOW DASHBOARDS`
-- `SHOW <entity plural>`
+- `SHOW PARTITIONS OF <asset> [FROM '<key>' TO '<key>']` (ASSET_PARTITIONS): the state of each slice of a partitioned asset, see [partitions](/docs/data-integration/assets/partitions)
+- `SHOW <entity plural>` (ENTITIES): the objects of one entity kind, for example `SHOW PROJECTS`; see [entities](/docs/entities)
+- `SHOW TIME TRAVEL [FOR DATABASE <database>]`: see [database time travel](/docs/sql-reference/statements/time-travel-database)
 - `SHOW ALERT HISTORY`
 - `SHOW KPI HISTORY`
 - `SHOW GRANTS`

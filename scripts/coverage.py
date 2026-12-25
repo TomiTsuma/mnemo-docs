@@ -85,7 +85,8 @@ def extract() -> dict[str, list[str]]:
         "SHOW forms": show,
         "table engines": engines,
         "data types": data_types,
-        "functions": sorted(set(function_names), key=str.lower),
+        # `__IS_NULL`, `__IN_LIST` and the like are what the parser turns IS NULL and IN (...) into, not functions a user calls.
+        "functions": sorted({n for n in function_names if not n.startswith("__")}, key=str.lower),
         "HTTP routes": list(dict.fromkeys(routes)),
         "error codes": errors,
         "environment variables": list(dict.fromkeys(env)),
@@ -102,7 +103,9 @@ def docs_text() -> str:
 
 def mentioned(category: str, name: str, text: str, upper: str) -> bool:
     if category == "SHOW forms":
-        words = name.replace("_", r"[_ ]")
+        # The ShowType name is not always what is typed: SHOW PARTITIONS OF <asset>, SHOW PROJECTS (one of the entity plurals).
+        spelled = {"ASSET_PARTITIONS": "PARTITIONS OF", "ENTITIES": "PROJECTS"}.get(name, name)
+        words = spelled.replace("_", r"[_ ]")
         return re.search(r"\bSHOW\s+" + words + r"\b", upper) is not None
     if category == "statements":
         return re.search(r"(?m)^\s*" + name.replace("_", r"[_ ]") + r"\b", upper) is not None or \

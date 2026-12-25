@@ -12,6 +12,8 @@ doc_type: reference
 | `MNEMO_ADMIN_PASSWORD` | Password of `admin`, required on a secure server's first start | none |
 | `MNEMO_SECRET_KEY` | Key that encrypts secrets. **Set your own**: otherwise a key built into the program is used | built in |
 | `MNEMO_CATALOG_DIR` | Catalog directory (users, definitions, journal) | `mnemo_catalog` (`/app/mnemo_catalog` in the image) |
+| `MNEMO_TIME_TRAVEL_DIR` | Where [database time travel](/docs/sql-reference/statements/time-travel-database) keeps its commit logs and checkpoints | `time_travel` inside the catalog directory (so on the `/app/mnemo_catalog` volume in the image) |
+| `MNEMO_MAX_REQUEST_BYTES` | Largest request (headers and body) a client may send; larger ones are refused | `65536`; at most 256 MiB |
 | `MNEMO_MODELS_DIR` | Trained models | `mnemo_models` (`/app/mnemo_models` in the image) |
 | `MNEMO_PYTHON` | Python interpreter of the model runtime | set by the image |
 | `MNEMO_ML_RUNTIME` | Path of the model runtime script | set by the image |

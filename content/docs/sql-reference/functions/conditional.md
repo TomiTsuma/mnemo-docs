@@ -57,6 +57,26 @@ third  none_left  text  stops_early  no_arguments
 (1 row)
 ```
 
+## multiIf {#multiif}
+
+```syntax
+multiIf(cond1, value1 [, cond2, value2, ...], else)
+```
+
+Returns the value that follows the first condition that is true, or `else` when none is. It needs condition and value pairs and a final `else`, so at least three arguments and always an odd number; anything else is an error. Branches are evaluated lazily: once a condition is true, later conditions and values are not evaluated. It is the flat form of a chain of `CASE WHEN`.
+
+```sql
+SELECT multiIf(5 > 10, 'big', 5 > 3, 'medium', 'small') AS size,
+       multiIf(1 = 1, 'first', 1 / 0, 'never evaluated', 'none') AS lazy;
+```
+
+```result
+size    lazy
+------  -----
+medium  first
+(1 row)
+```
+
 ## ifnull {#ifnull}
 
 ```syntax
