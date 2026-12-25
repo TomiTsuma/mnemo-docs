@@ -16,6 +16,7 @@ doc_type: overview
 | [SHOW DATABASES and SHOW TABLES](./show-databases-and-tables.md) | List the databases of the server and the tables of the current database. |
 | [DESCRIBE TABLE](./describe-table.md) | List the columns of a table and their types. |
 | [SHOW CREATE TABLE](./show-create-table.md) | Return the CREATE TABLE statement that describes a table's columns and engine. |
+| [Database time travel](./time-travel-database.md) | Keep the history of every table in a database and restore the whole database to an earlier time. |
 
 Statements for other objects are documented with the feature: [data integration](/docs/data-integration),
 [decision intelligence](/docs/decision-intelligence), [machine learning](/docs/machine-learning),
