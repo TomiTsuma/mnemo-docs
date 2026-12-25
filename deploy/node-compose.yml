@@ -1,0 +1,20 @@
+# /opt/mnemo-docs/docker-compose.yml on the Windows node. tunnel.env (mode 600) holds TUNNEL_TOKEN=... and is not in git.
+name: mnemo-docs
+services:
+  mnemo-docs:
+    image: nginxinc/nginx-unprivileged:1.30-alpine
+    restart: unless-stopped
+    volumes:
+      - ./site/dist:/usr/share/nginx/html:ro
+      - ./site/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: tunnel.env
+    depends_on: [mnemo-docs]
